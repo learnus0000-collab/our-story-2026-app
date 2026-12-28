@@ -363,15 +363,21 @@ p {
 
 .mobile-bottom-bar a,
 .mobile-bottom-bar button {
-  flex: 1;
+  flex: 1 1 0;
+  min-width: 0;
   display: inline-flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  height: 36px;
+  gap: 2px;
+  height: 44px;
+  padding: 0 2px;
   border-radius: var(--radius-pill);
-  font-size: 0.68rem;
-  font-weight: 500;
-  letter-spacing: 0.08em;
+  font-size: 0.56rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  line-height: 1;
+  white-space: nowrap;
   text-transform: uppercase;
   color: var(--ink-soft);
   transition: color var(--dur-fast), background-color var(--dur-fast);

@@ -270,10 +270,19 @@
   }
 
   function formatShortDate(str) {
-    var dt = parseIsoDateLocal(str);
-    if (!dt) return String(str || '');
+    var raw = String(str || '').trim();
+    var m = raw.match(/^(\d{4})-(\d{2})-(\d{2})$/);
     var months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-    return dt.getUTCDate() + ' ' + months[dt.getUTCMonth()] + ' ' + dt.getUTCFullYear();
+    if (m) {
+      var monthIdx = parseInt(m[2], 10) - 1;
+      var dayNum = parseInt(m[3], 10);
+      if (monthIdx >= 0 && monthIdx < 12) {
+        return dayNum + ' ' + months[monthIdx] + ' ' + m[1];
+      }
+    }
+    var dt = parseIsoDateLocal(str);
+    if (!dt) return raw;
+    return dt.getDate() + ' ' + months[dt.getMonth()] + ' ' + dt.getFullYear();
   }
 
   function computeDaysTogether(startDateStr) {
