@@ -1,0 +1,290 @@
+/* ==========================================================================
+   Our 2026, Wrapped — Design Tokens
+   Aesthetic: Linen & Blush (Light) / Candlelit Twilight (Dark)
+   ========================================================================== */
+
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+
+  /* Core Surfaces — Linen & Blush */
+  --bg: #FBF7F2;
+  --bg-elevated: #F4EDE4;
+  --bg-tint: #EFE6DB;
+  --surface: #FFFDF9;
+  --surface-paper: #FDF9F2;
+  --surface-glass: rgba(255, 253, 249, 0.78);
+  --surface-header: rgba(251, 247, 242, 0.82);
+
+  /* Ink & Typography */
+  --ink: #241B19;
+  --ink-soft: #5E4D47;
+  --ink-muted: #8B7971;
+  --ink-inverse: #FBF7F2;
+
+  /* Botanical & Metallic Accents */
+  --accent: #B55858;
+  --accent-deep: #964141;
+  --accent-soft: rgba(181, 88, 88, 0.12);
+  --gold: #B89158;
+  --gold-deep: #97723F;
+  --gold-soft: rgba(184, 145, 88, 0.16);
+  --sage: #6E7F67;
+  --sage-soft: rgba(110, 127, 103, 0.14);
+
+  /* Hairlines & Rules */
+  --hairline: rgba(36, 27, 25, 0.11);
+  --hairline-strong: rgba(36, 27, 25, 0.2);
+  --hairline-warm: rgba(184, 145, 88, 0.28);
+
+  /* Editorial Shadows — Warm, diffused, paper-like */
+  --shadow-soft: 0 8px 24px -10px rgba(36, 27, 25, 0.08), 0 2px 6px -2px rgba(36, 27, 25, 0.04);
+  --shadow-card: 0 18px 42px -18px rgba(36, 27, 25, 0.14), 0 4px 12px -4px rgba(36, 27, 25, 0.06);
+  --shadow-float: 0 28px 64px -22px rgba(36, 27, 25, 0.22), 0 8px 20px -8px rgba(36, 27, 25, 0.09);
+  --shadow-inset: inset 0 1px 0 rgba(255, 255, 255, 0.72);
+
+  /* Photographic Scrims & Tapes */
+  --hero-scrim: linear-gradient(
+    to top,
+    rgba(28, 20, 18, 0.72) 0%,
+    rgba(28, 20, 18, 0.34) 45%,
+    rgba(28, 20, 18, 0.14) 100%
+  );
+  --washi-bg: rgba(244, 234, 214, 0.72);
+  --washi-edge: rgba(184, 145, 88, 0.22);
+  --polaroid-paper: #FFFEFA;
+  --polaroid-ink: #2B211E;
+  --polaroid-meta: #7C6B63;
+
+  /* Envelope & Wax Seal */
+  --envelope-body: #F1E8DC;
+  --envelope-flap: #E9DEC9;
+  --envelope-inner: #DFD2BE;
+  --envelope-shadow: 0 36px 80px -24px rgba(36, 27, 25, 0.28);
+  --seal-bg: radial-gradient(circle at 32% 28%, #C96A6A 0%, #A94B4B 56%, #833434 100%);
+
+  /* Letter Stationery */
+  --letter-bg: #FFFBF4;
+  --letter-rule: rgba(184, 145, 88, 0.14);
+  --letter-margin: rgba(181, 88, 88, 0.16);
+
+  /* Night Balcony Constellation (warm midnight slate/espresso — never violet) */
+  --sky-bg: radial-gradient(ellipse at 50% 0%, #1F2630 0%, #15191F 48%, #100E0E 100%);
+  --sky-ink: #F7F0E9;
+  --sky-ink-soft: rgba(247, 240, 233, 0.72);
+  --sky-hairline: rgba(247, 240, 233, 0.14);
+  --star-gold: #E6C892;
+  --star-rose: #E5A09B;
+  --star-pearl: #F8F3EC;
+
+  /* Vinyl Record */
+  --vinyl-base: #1A1514;
+  --vinyl-sheen: rgba(255, 244, 230, 0.12);
+  --tonearm-metal: #C7B299;
+
+  /* Subtle Film / Paper Grain (ultra-light cached tile) */
+  --grain-opacity: 0.022;
+  --grain-blend: multiply;
+  --grain-svg: url("data:image/svg+xml,%3Csvg viewBox='0 0 120 120' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+
+  /* Warm Liquid Glass System — Linen & Blush */
+  --glass-blur: 20px;
+  --glass-saturate: 170%;
+  --glass-bg: rgba(255, 252, 247, 0.56);
+  --glass-bg-strong: rgba(255, 252, 247, 0.76);
+  --glass-bg-pill: rgba(255, 253, 250, 0.88);
+  --glass-border-top: rgba(255, 255, 255, 0.82);
+  --glass-border-bottom: rgba(184, 145, 88, 0.22);
+  --glass-highlight: rgba(255, 255, 255, 0.78);
+  --glass-shadow:
+    0 14px 36px -14px rgba(58, 38, 30, 0.14),
+    0 2px 8px -2px rgba(58, 38, 30, 0.05),
+    inset 0 1px 0 rgba(255, 255, 255, 0.86),
+    inset 0 -1px 0 rgba(184, 145, 88, 0.1);
+  --glass-shadow-hover:
+    0 22px 48px -16px rgba(58, 38, 30, 0.19),
+    0 4px 12px -3px rgba(58, 38, 30, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.94),
+    inset 0 -1px 0 rgba(184, 145, 88, 0.16);
+  --glass-sheen: rgba(255, 251, 244, 0.42);
+
+  /* Ambient Liquid Orbs (Warm Peach, Dusty Rose, Champagne Amber) */
+  --orb-1: rgba(242, 198, 162, 0.44);
+  --orb-2: rgba(226, 174, 168, 0.36);
+  --orb-3: rgba(235, 211, 166, 0.38);
+
+  /* Backdrop Blur */
+  --backdrop-blur: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  --modal-backdrop: rgba(22, 16, 15, 0.56);
+
+  /* Story Deck */
+  --deck-bg: #151110;
+  --deck-surface: #1F1816;
+  --deck-ink: #F7F0E9;
+  --deck-ink-soft: rgba(247, 240, 233, 0.74);
+  --deck-hairline: rgba(247, 240, 233, 0.15);
+
+  /* Typography Families (includes Bengali/Assamese script harmony) */
+  --font-serif: 'Cormorant Garamond', 'Noto Serif Bengali', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Plus Jakarta Sans', 'Noto Sans Bengali', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-script: 'Caveat', 'Noto Serif Bengali', 'Cormorant Garamond', cursive;
+  --font-display: var(--font-serif);
+  --font-body: var(--font-sans);
+
+  /* Fluid Type Scale */
+  --text-xs: clamp(0.72rem, 0.7rem + 0.12vw, 0.78rem);
+  --text-sm: clamp(0.84rem, 0.81rem + 0.15vw, 0.9rem);
+  --text-base: clamp(0.95rem, 0.92rem + 0.18vw, 1.03rem);
+  --text-lg: clamp(1.12rem, 1.06rem + 0.3vw, 1.28rem);
+  --text-xl: clamp(1.38rem, 1.22rem + 0.7vw, 1.75rem);
+  --text-2xl: clamp(1.85rem, 1.5rem + 1.5vw, 2.75rem);
+  --text-3xl: clamp(2.3rem, 1.8rem + 2.2vw, 3.6rem);
+  --text-hero: clamp(2.9rem, 2.1rem + 3.8vw, 5.4rem);
+
+  /* Spacing Scale */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4.5rem;
+  --space-section: clamp(4.5rem, 8vw, 8.5rem);
+
+  /* Layout */
+  --container-max: 1180px;
+  --container-narrow: 860px;
+  --container-pad: clamp(1.25rem, 4vw, 2.5rem);
+  --header-height: 68px;
+
+  /* Radii — Restrained editorial geometry */
+  --radius-xs: 3px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-xl: 22px;
+  --radius-pill: 999px;
+
+  /* Motion & Easing */
+  --ease-liquid: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-glide: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-soft-spring: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-silk: var(--ease-glide);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-gentle: cubic-bezier(0.4, 0, 0.2, 1);
+  --dur-fast: 220ms;
+  --dur-base: 420ms;
+  --dur-slow: 720ms;
+  --dur-lux: 960ms;
+
+  /* Z-Index Stack */
+  --z-liquid: -1;
+  --z-canvas: 0;
+  --z-content: 1;
+  --z-header: 40;
+  --z-progress: 50;
+  --z-mobile-bar: 45;
+  --z-curtain: 120;
+  --z-story: 100;
+  --z-lightbox: 140;
+  --z-drawer: 150;
+  --z-toast: 200;
+  --z-grain: 250;
+}
+
+/* ==========================================================================
+   Dark Theme — Candlelit Twilight (Warm Espresso, Rose & Antique Gold)
+   Strictly zero purple/violet hues.
+   ========================================================================== */
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg: #140F0E;
+  --bg-elevated: #1E1716;
+  --bg-tint: #221A18;
+  --surface: #261D1B;
+  --surface-paper: #231B19;
+  --surface-glass: rgba(30, 23, 22, 0.76);
+  --surface-header: rgba(20, 15, 14, 0.8);
+
+  --ink: #F7F0E9;
+  --ink-soft: #CFC0B5;
+  --ink-muted: #9E8C81;
+  --ink-inverse: #1B1412;
+
+  --accent: #DE8686;
+  --accent-deep: #C56B6B;
+  --accent-soft: rgba(222, 134, 134, 0.14);
+  --gold: #D7B276;
+  --gold-deep: #BA9355;
+  --gold-soft: rgba(215, 178, 118, 0.18);
+  --sage: #8FA385;
+  --sage-soft: rgba(143, 163, 133, 0.16);
+
+  --hairline: rgba(247, 240, 233, 0.12);
+  --hairline-strong: rgba(247, 240, 233, 0.22);
+  --hairline-warm: rgba(215, 178, 118, 0.3);
+
+  --shadow-soft: 0 10px 28px -10px rgba(6, 3, 3, 0.55), 0 2px 8px -2px rgba(6, 3, 3, 0.35);
+  --shadow-card: 0 22px 48px -18px rgba(6, 3, 3, 0.68), 0 4px 14px -4px rgba(6, 3, 3, 0.42);
+  --shadow-float: 0 32px 72px -20px rgba(0, 0, 0, 0.78), 0 10px 24px -8px rgba(0, 0, 0, 0.5);
+  --shadow-inset: inset 0 1px 0 rgba(255, 243, 230, 0.06);
+
+  --hero-scrim: linear-gradient(
+    to top,
+    rgba(14, 10, 9, 0.88) 0%,
+    rgba(14, 10, 9, 0.44) 48%,
+    rgba(14, 10, 9, 0.22) 100%
+  );
+  --washi-bg: rgba(215, 178, 118, 0.2);
+  --washi-edge: rgba(215, 178, 118, 0.32);
+  --polaroid-paper: #EFE7DD;
+  --polaroid-ink: #241B19;
+  --polaroid-meta: #6B5B53;
+
+  --envelope-body: #2A201E;
+  --envelope-flap: #332724;
+  --envelope-inner: #211917;
+  --envelope-shadow: 0 40px 90px -20px rgba(0, 0, 0, 0.75);
+  --seal-bg: radial-gradient(circle at 32% 28%, #E08A8A 0%, #B85C5C 58%, #873A3A 100%);
+
+  --letter-bg: #241C1A;
+  --letter-rule: rgba(215, 178, 118, 0.12);
+  --letter-margin: rgba(222, 134, 134, 0.16);
+
+  --sky-bg: radial-gradient(ellipse at 50% 0%, #1C2128 0%, #121417 52%, #0D0A0A 100%);
+
+  --vinyl-base: #0E0B0B;
+  --vinyl-sheen: rgba(247, 232, 212, 0.14);
+  --tonearm-metal: #D7B276;
+
+  --grain-opacity: 0.026;
+  --grain-blend: soft-light;
+
+  /* Warm Liquid Glass System — Candlelit Twilight (zero purple/violet) */
+  --glass-bg: rgba(34, 26, 24, 0.54);
+  --glass-bg-strong: rgba(34, 26, 24, 0.78);
+  --glass-bg-pill: rgba(56, 43, 39, 0.86);
+  --glass-border-top: rgba(255, 241, 224, 0.19);
+  --glass-border-bottom: rgba(215, 178, 118, 0.1);
+  --glass-highlight: rgba(255, 241, 224, 0.14);
+  --glass-shadow:
+    0 18px 44px -16px rgba(4, 2, 2, 0.68),
+    0 3px 10px -2px rgba(4, 2, 2, 0.42),
+    inset 0 1px 0 rgba(255, 241, 224, 0.16),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.28);
+  --glass-shadow-hover:
+    0 26px 56px -18px rgba(4, 2, 2, 0.78),
+    0 6px 14px -3px rgba(4, 2, 2, 0.5),
+    inset 0 1px 0 rgba(255, 244, 230, 0.24),
+    inset 0 -1px 0 rgba(215, 178, 118, 0.14);
+  --glass-sheen: rgba(255, 232, 206, 0.14);
+
+  /* Ambient Liquid Orbs (Amber Candle, Terracotta Rose, Espresso Bronze) */
+  --orb-1: rgba(196, 132, 74, 0.22);
+  --orb-2: rgba(176, 98, 92, 0.18);
+  --orb-3: rgba(122, 84, 58, 0.24);
+
+  --modal-backdrop: rgba(8, 5, 5, 0.72);
+}

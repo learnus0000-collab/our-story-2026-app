@@ -1,0 +1,7 @@
+<resources>
+    <style name="Theme.OurStory" parent="Theme.AppCompat.DayNight.NoActionBar">
+        <item name="android:statusBarColor">#FBF7F2</item>
+        <item name="android:navigationBarColor">#FBF7F2</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+</resources>

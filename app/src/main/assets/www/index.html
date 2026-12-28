@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Our Story — 4 May 2022 to 2027</title>
+  <meta name="description" content="Our real story from 4 May 2022 to 4 May 2027 — school days, Shillong, late-night video calls under the blanket, long-awaited reunions, and every chapter still to come.">
+  <meta name="theme-color" content="#FBF7F2" id="meta-theme-color">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23FBF7F2'/%3E%3Cpath d='M32 49s-16-10.1-20.4-20.1C8.3 21.6 12.3 14 20 13.3c4.5-.4 8.3 2 12 6.1 3.7-4.1 7.5-6.5 12-6.1 7.7.7 11.7 8.3 8.4 15.6C48 38.9 32 49 32 49z' fill='%23B55858'/%3E%3C/svg%3E">
+
+  <!-- Editorial Typography (with Bengali/Assamese script support) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;500;600&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=Noto+Sans+Bengali:wght@400;500&family=Noto+Serif+Bengali:wght@400;500;600&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+  <!-- Stylesheets (load order matters) -->
+  <link rel="stylesheet" href="styles/tokens.css">
+  <link rel="stylesheet" href="styles/layout.css">
+  <link rel="stylesheet" href="styles/animations.css">
+</head>
+<body>
+  <!-- Warm Liquid Glass Refraction Backdrop -->
+  <div class="liquid-bg" aria-hidden="true">
+    <span class="liquid-orb liquid-orb--1"></span>
+    <span class="liquid-orb liquid-orb--2"></span>
+    <span class="liquid-orb liquid-orb--3"></span>
+  </div>
+
+  <!-- Ambient Atmosphere -->
+  <canvas id="ambient-canvas" aria-hidden="true"></canvas>
+  <div class="grain-overlay" aria-hidden="true"></div>
+  <div class="reading-progress" aria-hidden="true">
+    <div class="reading-progress__bar" id="reading-progress-bar"></div>
+  </div>
+
+  <!-- Floating Editorial Header -->
+  <header class="site-header" id="site-header" data-glass>
+    <a href="#top" class="brand-mark" aria-label="Our Story — Home">
+      <span id="brand-title">Our Story</span>
+      <span class="brand-mark__year" id="brand-year">2022 — 2027</span>
+    </a>
+
+    <nav class="nav-links" aria-label="Primary sections">
+      <a href="#chapters" data-nav="chapters">Our Story</a>
+      <a href="#memories" data-nav="memories">Memories</a>
+      <a href="#soundtrack" data-nav="soundtrack">Soundtrack</a>
+      <a href="#letter" data-nav="letter">Letter</a>
+      <a href="#wishes" data-nav="wishes">4 May</a>
+    </nav>
+
+    <div class="header-actions">
+      <div class="mode-switch" role="group" aria-label="View mode">
+        <button type="button" class="mode-switch__btn is-active" id="mode-scroll-btn" data-mode="editorial" aria-pressed="true">Scroll</button>
+        <button type="button" class="mode-switch__btn" id="mode-deck-btn" data-mode="deck" aria-pressed="false">Play Wrapped</button>
+      </div>
+
+      <button type="button" class="audio-btn" id="header-audio-btn" aria-label="Toggle ambient soundtrack" aria-pressed="false" title="Toggle ambient soundtrack">
+        <svg id="header-icon-sound-off" class="icon-sound-off" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <line x1="23" y1="9" x2="17" y2="15"></line>
+          <line x1="17" y1="9" x2="23" y2="15"></line>
+        </svg>
+        <svg id="header-icon-sound-on" class="icon-sound-on" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+        </svg>
+        <span id="header-audio-label" class="audio-btn__label">Sound</span>
+      </button>
+
+      <button type="button" class="theme-btn" id="theme-toggle-btn" aria-label="Switch to candlelit dark theme" aria-pressed="false" title="Switch theme">
+        <svg id="theme-icon-moon" class="icon-moon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+        </svg>
+        <svg id="theme-icon-sun" class="icon-sun" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4.5"></circle>
+          <line x1="12" y1="2" x2="12" y2="4.5"></line>
+          <line x1="12" y1="19.5" x2="12" y2="22"></line>
+          <line x1="4.22" y1="4.22" x2="5.99" y2="5.99"></line>
+          <line x1="18.01" y1="18.01" x2="19.78" y2="19.78"></line>
+          <line x1="2" y1="12" x2="4.5" y2="12"></line>
+          <line x1="19.5" y1="12" x2="22" y2="12"></line>
+          <line x1="4.22" y1="19.78" x2="5.99" y2="18.01"></line>
+          <line x1="18.01" y1="5.99" x2="19.78" y2="4.22"></line>
+        </svg>
+      </button>
+
+      <button type="button" class="edit-btn" id="open-editor-btn" aria-label="Open Personalize Studio">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 20h9"></path>
+          <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+        </svg>
+        <span>Personalize</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Opening Wax-Seal Envelope Curtain -->
+  <div class="intro-curtain" id="intro-curtain" role="dialog" aria-modal="true" aria-label="Opening letter envelope">
+    <p class="intro-curtain__kicker" id="intro-kicker">Together since 4 May 2022</p>
+    <div class="envelope" id="intro-envelope">
+      <div class="envelope__letter-peek" aria-hidden="true">
+        <p class="envelope__note" id="envelope-peek-title">For My Love</p>
+        <p class="envelope__note-sub" id="envelope-peek-year">2022 — 2027</p>
+      </div>
+      <div class="envelope__body" aria-hidden="true"></div>
+      <div class="envelope__flap" aria-hidden="true"></div>
+      <button type="button" class="wax-seal" id="wax-seal-btn" aria-label="Break wax seal and open Our Story">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true">
+          <path d="M12 20.6s-7.2-4.55-9.2-9.05C1.35 8.28 3.15 4.8 6.6 4.5c2.02-.17 3.74.92 5.4 2.75 1.66-1.83 3.38-2.92 5.4-2.75 3.45.3 5.25 3.78 3.8 7.05-2 4.5-9.2 9.05-9.2 9.05z"/>
+        </svg>
+      </button>
+    </div>
+    <p class="intro-curtain__hint" id="envelope-note">For you — saved for our 4 May</p>
+    <button type="button" class="intro-skip" id="intro-skip-btn">Skip intro</button>
+  </div>
+
+  <!-- Main Editorial Scroll Experience -->
+  <main id="editorial-view" class="is-active">
+    <!-- 1. Hero Section -->
+    <section class="hero" id="top" aria-label="Introduction">
+      <div class="hero__media">
+        <img src="assets/hero_sunset.png" alt="Golden-hour coastal walk silhouette overlooking calm waves" class="hero__image" id="hero-image" data-parallax="0.14" decoding="async">
+      </div>
+
+      <div class="hero__content container">
+        <p class="hero__eyebrow" id="hero-eyebrow" data-reveal>4 May 2022 · Our Story, Part 1</p>
+        <h1 class="hero__title" id="hero-title" data-reveal>From School Days to Forever</h1>
+        <p class="hero__subtitle" id="hero-subtitle" data-reveal>Through ups and downs, a Shillong bus ride that brought us back, late-night video calls under the blanket, and every long wait that turned into a reunion.</p>
+
+        <div class="hero__actions" data-reveal>
+          <button type="button" class="btn btn--primary" id="hero-play-deck-btn">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true">
+              <path d="M8 5.5v13l11-6.5-11-6.5z"></path>
+            </svg>
+            <span>Play Story Deck</span>
+          </button>
+          <a href="#stats" class="btn btn--ghost">Read at your own pace</a>
+        </div>
+
+        <div class="anniversary-bar" id="anniversary-bar" aria-live="polite" data-glass data-reveal>
+          <div class="anniversary-bar__item">
+            <span class="anniversary-bar__value" id="ann-days-together">—</span>
+            <span class="anniversary-bar__label" id="ann-days-label">Days since 4 May 2022</span>
+          </div>
+          <span class="anniversary-bar__sep" aria-hidden="true"></span>
+          <div class="anniversary-bar__item">
+            <span class="anniversary-bar__value" id="ann-countdown-value">—</span>
+            <span class="anniversary-bar__label" id="ann-countdown-label">Until 4 May 2027</span>
+          </div>
+        </div>
+
+        <p class="part-note" id="hero-part-note" data-reveal>Part 1 · More memories coming soon</p>
+
+        <a href="#stats" class="hero__scroll-hint" aria-label="Scroll to our story in numbers">
+          <span>Scroll slowly</span>
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <polyline points="19 12 12 19 5 12"></polyline>
+          </svg>
+        </a>
+      </div>
+    </section>
+
+    <!-- 2. Stats Strip: Our Story in Numbers -->
+    <section class="section stats-section" id="stats" aria-labelledby="stats-title">
+      <div class="container">
+        <header class="section__header" data-reveal>
+          <span class="section__kicker">Since 4 May 2022</span>
+          <h2 class="section__title" id="stats-title">Our journey in numbers</h2>
+        </header>
+        <div class="stats-strip" id="stats-strip"></div>
+      </div>
+    </section>
+
+    <!-- 3. Story Chapters -->
+    <section class="section section--alt" id="chapters" aria-labelledby="chapters-title">
+      <div class="container">
+        <header class="section__header" data-reveal>
+          <span class="section__kicker">Our Story</span>
+          <h2 class="section__title" id="chapters-title">How we kept finding our way back</h2>
+          <p class="section__subtitle">From Class 8 through Shillong, long distance, and reunions that made every wait worth it.</p>
+          <p class="part-note" id="chapters-part-note">Part 1 · More chapters coming soon</p>
+        </header>
+
+        <div class="season-tabs" id="season-tabs" role="tablist" aria-label="Chapters of our story" data-reveal></div>
+        <div class="season-stage" id="season-stage" role="tabpanel" aria-live="polite" data-reveal></div>
+      </div>
+    </section>
+
+    <!-- 4. Polaroid Scrapbook Memories -->
+    <section class="section" id="memories" aria-labelledby="memories-title">
+      <div class="container">
+        <header class="section__header" data-reveal>
+          <span class="section__kicker">Scrapbook</span>
+          <h2 class="section__title" id="memories-title">Frames we kept</h2>
+          <p class="section__subtitle">Click any photograph to linger over the note tucked behind it.</p>
+        </header>
+
+        <div class="memory-filters" id="memory-filters" role="group" aria-label="Filter memories by tag" data-reveal></div>
+        <div class="polaroid-grid" id="polaroid-grid"></div>
+      </div>
+    </section>
+
+    <!-- 5. Interactive Vinyl Soundtrack -->
+    <section class="section section--alt" id="soundtrack" aria-labelledby="soundtrack-title">
+      <div class="container">
+        <header class="section__header" data-reveal>
+          <span class="section__kicker">Soundtrack</span>
+          <h2 class="section__title" id="soundtrack-title">Music for slow evenings</h2>
+          <p class="section__subtitle">Four soft ambient loops composed right in your browser — press play and keep them turning while you read.</p>
+        </header>
+
+        <div class="soundtrack-layout" data-reveal>
+          <div class="turntable" id="turntable" aria-label="Vinyl turntable" data-glass>
+            <div class="vinyl-disc" id="vinyl-disc">
+              <div class="vinyl-disc__grooves" aria-hidden="true"></div>
+              <div class="vinyl-disc__label">
+                <img src="assets/memory_rainy.png" alt="Now playing cover art" class="vinyl-disc__cover" id="vinyl-cover">
+              </div>
+            </div>
+            <div class="tonearm" id="tonearm" aria-hidden="true">
+              <span class="tonearm__pivot"></span>
+              <span class="tonearm__arm"></span>
+              <span class="tonearm__head"></span>
+            </div>
+          </div>
+
+          <div class="soundtrack-panel">
+            <div style="margin-bottom: 1.2rem;">
+              <p class="section__kicker" style="margin-bottom: 0.25rem;">Now spinning</p>
+              <p id="turntable-title" style="font-family: var(--font-serif); font-size: clamp(1.35rem, 2.2vw, 1.75rem); color: var(--ink); line-height: 1.2;">Sunday Morning Music Box</p>
+              <p id="turntable-mood" style="font-size: var(--text-sm); color: var(--ink-muted); margin-top: 0.2rem;">Warm &amp; unhurried</p>
+            </div>
+
+            <div class="tracklist" id="tracklist" role="list" aria-label="Soundtrack playlist"></div>
+
+            <div class="player-controls">
+              <div class="player-controls__row">
+                <div class="player-controls__buttons">
+                  <button type="button" class="player-btn" id="player-prev-btn" aria-label="Previous track">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
+                      <path d="M6 6h2v12H6zm3.5 6l8.5 6V6l-8.5 6z"></path>
+                    </svg>
+                  </button>
+                  <button type="button" class="player-btn player-btn--play player-play-btn" id="player-play-btn" aria-label="Play soundtrack">
+                    <svg id="player-icon-play" class="icon-play" viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
+                      <path d="M8 5v14l11-7-11-7z"></path>
+                    </svg>
+                    <svg id="player-icon-pause" class="icon-pause" viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
+                      <rect x="6" y="5" width="4" height="14" rx="1"></rect>
+                      <rect x="14" y="5" width="4" height="14" rx="1"></rect>
+                    </svg>
+                  </button>
+                  <button type="button" class="player-btn" id="player-next-btn" aria-label="Next track">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
+                      <path d="M16 6h2v12h-2zm-2 6L5.5 6v12L14 12z"></path>
+                    </svg>
+                  </button>
+                </div>
+
+                <label class="volume-wrap" aria-label="Volume">
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                    <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                  </svg>
+                  <input type="range" class="volume-slider" id="volume-slider" min="0" max="1" step="0.01" value="0.55" aria-label="Audio volume">
+                </label>
+              </div>
+
+              <div style="display:flex; align-items:center; gap:0.75rem;">
+                <span id="player-time-current" style="font-size:0.72rem; color:var(--ink-muted); font-variant-numeric:tabular-nums; min-width:34px;">0:00</span>
+                <div class="player-progress" id="player-progress" role="progressbar" aria-label="Track progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                  <div class="player-progress__fill" id="player-progress-fill"></div>
+                </div>
+                <span id="player-time-total" style="font-size:0.72rem; color:var(--ink-muted); font-variant-numeric:tabular-nums; min-width:34px; text-align:right;">2:48</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Flip-Card Deck: Little Things I Adore -->
+    <section class="section" id="traits" aria-labelledby="traits-title">
+      <div class="container">
+        <header class="section__header" data-reveal>
+          <span class="section__kicker">Little things</span>
+          <h2 class="section__title" id="traits-title">Things I adore about you</h2>
+          <p class="section__subtitle">Small, unguarded details that stayed with me all year. Turn any card to read the rest.</p>
+        </header>
+
+        <div class="traits-grid" id="traits-grid"></div>
+      </div>
+    </section>
+
+    <!-- 7. Wax-Sealed Love Letter -->
+    <section class="section letter-section" id="letter" aria-labelledby="letter-title">
+      <div class="container container--narrow">
+        <header class="section__header" data-reveal>
+          <span class="section__kicker">A letter</span>
+          <h2 class="section__title" id="letter-title">Kept on linen, just for you</h2>
+        </header>
+
+        <article class="letter-paper" id="letter-paper" data-glass data-reveal>
+          <header class="letter-paper__header">
+            <p class="letter-paper__salutation" id="letter-salutation">Dearest,</p>
+            <div style="display:flex; align-items:center; gap:0.9rem;">
+              <span class="letter-paper__date" id="letter-date">December 2026</span>
+              <span class="letter-paper__seal" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+                  <path d="M12 20.6s-7.2-4.55-9.2-9.05C1.35 8.28 3.15 4.8 6.6 4.5c2.02-.17 3.74.92 5.4 2.75 1.66-1.83 3.38-2.92 5.4-2.75 3.45.3 5.25 3.78 3.8 7.05-2 4.5-9.2 9.05-9.2 9.05z"/>
+                </svg>
+              </span>
+            </div>
+          </header>
+
+          <div class="letter-paper__body" id="letter-body"></div>
+
+          <div class="letter-unfold-wrap">
+            <button type="button" class="letter-unfold-btn" id="letter-unfold-btn" aria-expanded="false" aria-controls="letter-body">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+                <polyline points="22,6 12,13 2,6"></polyline>
+              </svg>
+              <span>Break seal &amp; read letter</span>
+            </button>
+          </div>
+
+          <div id="letter-footer-block" hidden style="margin-top: 2rem;">
+            <p class="letter-paper__signoff" id="letter-signoff">With all my love,</p>
+            <p class="letter-paper__signature" id="letter-signature">Always yours</p>
+            <p class="letter-paper__ps" id="letter-ps"></p>
+            <button type="button" class="btn btn--ghost btn--small" id="letter-refold-btn" style="margin-top:1.4rem;">Fold letter back</button>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 8. 2027 Wish Constellation -->
+    <section class="section constellation-section" id="wishes" aria-labelledby="wishes-title">
+      <div class="container">
+        <header class="section__header" data-reveal>
+          <span class="section__kicker">Looking ahead</span>
+          <h2 class="section__title" id="wishes-title">Our 2027 wish constellation</h2>
+          <p class="section__subtitle">Hover or tap any star to read a hope for the year ahead. Double-click the open sky — or type below — to plant a new one.</p>
+        </header>
+
+        <div class="constellation-sky" id="constellation-sky" role="region" aria-label="Interactive 2027 wish constellation" data-reveal>
+          <img src="assets/memory_stargaze.png" alt="" class="constellation-sky__bg" aria-hidden="true" loading="lazy">
+          <svg class="constellation-lines" id="constellation-lines" aria-hidden="true"></svg>
+          <div class="constellation-stars" id="constellation-stars"></div>
+          <p class="constellation-sky__hint" aria-hidden="true">Double-click open sky to choose a star spot</p>
+        </div>
+
+        <form class="wish-form" id="wish-form" autocomplete="off" data-glass data-reveal>
+          <label for="wish-input" class="sr-only">Write a wish for 2027</label>
+          <input type="text" id="wish-input" maxlength="110" placeholder="Add a wish for our 2027..." required>
+          <select id="wish-tone-select" aria-label="Star glow tone" style="background:rgba(20,15,14,0.45); color:#F7F0E9; border:1px solid rgba(247,240,233,0.18); border-radius:999px; padding:0.42rem 0.65rem; font-size:0.74rem; outline:none; cursor:pointer;">
+            <option value="gold">Gold</option>
+            <option value="rose">Rose</option>
+            <option value="pearl">Pearl</option>
+          </select>
+          <button type="submit" class="btn btn--primary">Plant star</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- 9. Closing Footer -->
+    <footer class="closing-footer">
+      <div class="container">
+        <p class="section__kicker" id="closing-anniversary" style="margin-bottom:0.85rem;">Together since 4 May 2022</p>
+        <h2 class="closing-footer__title" id="closing-title" data-reveal>See you on 4 May 2027</h2>
+        <p class="closing-footer__subtitle" id="closing-subtitle" data-reveal>This is just Part 1. I still have so many memories to write down here, one by one — because every single piece of us deserves to be kept.</p>
+        <p class="part-note" id="footer-part-note" data-reveal>Part 1 · More chapters coming soon</p>
+
+        <div class="closing-footer__actions" data-reveal>
+          <button type="button" class="btn btn--primary" id="footer-play-deck-btn">Play Story Deck</button>
+          <button type="button" class="btn btn--ghost" id="footer-replay-btn">Replay Envelope</button>
+          <button type="button" class="btn btn--ghost" id="footer-edit-btn">Personalize &amp; Add Part</button>
+        </div>
+
+        <p class="closing-footer__credit" id="closing-credit">Made for My Love · Always Yours</p>
+      </div>
+    </footer>
+  </main>
+
+  <!-- Compact Mobile Bottom Bar -->
+  <nav class="mobile-bottom-bar" aria-label="Quick navigation">
+    <a href="#chapters" data-nav="chapters">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+        <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+      </svg>
+      <span>Seasons</span>
+    </a>
+    <a href="#memories" data-nav="memories">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+        <circle cx="8.5" cy="8.5" r="1.5"></circle>
+        <polyline points="21 15 16 10 5 21"></polyline>
+      </svg>
+      <span>Photos</span>
+    </a>
+    <button type="button" id="mobile-deck-btn" style="color: var(--accent);">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
+        <path d="M8 5v14l11-7-11-7z"></path>
+      </svg>
+      <span>Wrapped</span>
+    </button>
+    <a href="#letter" data-nav="letter">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+        <polyline points="22,6 12,13 2,6"></polyline>
+      </svg>
+      <span>Letter</span>
+    </a>
+    <button type="button" id="mobile-edit-btn">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 20h9"></path>
+        <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+      </svg>
+      <span>Edit</span>
+    </button>
+  </nav>
+
+  <!-- Fullscreen Spotify-Wrapped-Style Story Deck -->
+  <div id="story-deck" role="dialog" aria-modal="true" aria-label="Our 2026 Story Deck" aria-hidden="true">
+    <div class="story-deck__backdrop" id="story-deck-backdrop"></div>
+    <div class="story-deck__frame" id="story-deck-frame" data-glass>
+      <div class="story-progress" id="story-progress" aria-label="Story progress"></div>
+
+      <div class="story-deck__top">
+        <span class="story-deck__counter" id="story-counter">1 / 7</span>
+        <div style="display:flex; align-items:center; gap:0.45rem;">
+          <button type="button" class="story-ctrl-btn" id="story-pause-btn" aria-label="Pause auto-advance" aria-pressed="false" title="Pause / Resume">
+            <svg id="story-icon-pause" class="icon-pause" viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true">
+              <rect x="6" y="5" width="4" height="14" rx="1"></rect>
+              <rect x="14" y="5" width="4" height="14" rx="1"></rect>
+            </svg>
+            <svg id="story-icon-play" class="icon-play" viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true">
+              <path d="M8 5v14l11-7-11-7z"></path>
+            </svg>
+          </button>
+          <button type="button" class="story-ctrl-btn" id="story-sound-btn" aria-label="Toggle soundtrack" aria-pressed="false" title="Soundtrack">
+            <svg id="story-icon-sound-off" class="icon-sound-off" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <line x1="23" y1="9" x2="17" y2="15"></line>
+              <line x1="17" y1="9" x2="23" y2="15"></line>
+            </svg>
+            <svg id="story-icon-sound-on" class="icon-sound-on" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            </svg>
+          </button>
+          <button type="button" class="story-ctrl-btn story-deck__close" id="story-close-btn" aria-label="Close Story Deck" title="Back to Scroll">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <button type="button" class="story-tap-zone story-tap-zone--prev" id="story-tap-prev" aria-label="Previous slide"></button>
+      <button type="button" class="story-tap-zone story-tap-zone--next" id="story-tap-next" aria-label="Next slide"></button>
+
+      <div class="story-slides" id="story-slides" aria-live="polite"></div>
+    </div>
+
+    <button type="button" class="story-nav-btn--prev" id="story-prev-btn" aria-label="Previous slide">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polyline points="15 18 9 12 15 6"></polyline>
+      </svg>
+    </button>
+    <button type="button" class="story-nav-btn--next" id="story-next-btn" aria-label="Next slide">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polyline points="9 18 15 12 9 6"></polyline>
+      </svg>
+    </button>
+  </div>
+
+  <!-- Accessible Memory Lightbox Modal -->
+  <div id="lightbox" role="dialog" aria-modal="true" aria-label="Memory details" aria-hidden="true">
+    <div class="lightbox__backdrop" id="lightbox-backdrop"></div>
+    <div class="lightbox__dialog" role="document" data-glass>
+      <button type="button" class="lightbox__close" id="lightbox-close-btn" aria-label="Close memory viewer">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+
+      <button type="button" class="lightbox__prev" id="lightbox-prev-btn" aria-label="Previous memory">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="15 18 9 12 15 6"></polyline>
+        </svg>
+      </button>
+
+      <div class="lightbox__media">
+        <img id="lightbox-img" src="assets/memory_coffee.png" alt="">
+      </div>
+
+      <div class="lightbox__content">
+        <span class="lightbox__counter" id="lightbox-counter">1 / 8</span>
+        <h3 class="lightbox__title" id="lightbox-title">Memory title</h3>
+        <p class="lightbox__meta" id="lightbox-meta">Date · Location</p>
+        <p class="lightbox__story" id="lightbox-story"></p>
+        <div class="story-quote" id="lightbox-quote" hidden></div>
+      </div>
+
+      <button type="button" class="lightbox__next" id="lightbox-next-btn" aria-label="Next memory">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="9 18 15 12 9 6"></polyline>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Slide-Over Personalize Studio Drawer -->
+  <aside id="editor-drawer" role="dialog" aria-modal="true" aria-label="Personalize Studio" aria-hidden="true">
+    <div class="drawer__backdrop" id="drawer-backdrop"></div>
+    <div class="drawer__panel" data-glass>
+      <header class="drawer__header">
+        <div>
+          <h2>Personalize Studio</h2>
+          <p style="font-size:0.75rem; color:var(--ink-muted); margin-top:0.15rem;">Every edit saves automatically to your browser.</p>
+        </div>
+        <button type="button" class="icon-btn" id="drawer-close-btn" aria-label="Close Personalize Studio">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </header>
+
+      <div class="drawer__tabs" role="tablist" aria-label="Editor sections">
+        <button type="button" class="drawer__tab is-active" data-editor-tab="basics" role="tab" aria-selected="true">Basics</button>
+        <button type="button" class="drawer__tab" data-editor-tab="chapters" role="tab" aria-selected="false">Chapters &amp; Stats</button>
+        <button type="button" class="drawer__tab" data-editor-tab="memories" role="tab" aria-selected="false">Memories</button>
+        <button type="button" class="drawer__tab" data-editor-tab="letter" role="tab" aria-selected="false">Letter &amp; Traits</button>
+        <button type="button" class="drawer__tab" data-editor-tab="backup" role="tab" aria-selected="false">Backup</button>
+      </div>
+
+      <div class="drawer__body" id="drawer-body"></div>
+
+      <footer class="drawer__footer">
+        <span id="drawer-save-status" style="font-size:0.74rem; letter-spacing:0.08em; text-transform:uppercase; color:var(--ink-muted); align-self:center; margin-right:auto;">Saved locally</span>
+        <button type="button" class="btn btn--primary" id="drawer-done-btn">Done</button>
+      </footer>
+    </div>
+  </aside>
+
+  <!-- Live Toast Notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Classic Scripts (load order matters; no ES modules) -->
+  <script src="scripts/data.js"></script>
+  <script src="scripts/effects.js"></script>
+  <script src="scripts/app.js"></script>
+</body>
+</html>
