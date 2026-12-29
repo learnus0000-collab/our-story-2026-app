@@ -183,6 +183,17 @@
   }
 }
 
+@keyframes syncPulse {
+  0%, 100% {
+    opacity: 0.55;
+    transform: scale(0.9);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.22);
+  }
+}
+
 /* --------------------------------------------------------------------------
    2. Scroll-Reveal System ([data-reveal]) — Pure GPU Transform + Opacity
    -------------------------------------------------------------------------- */
@@ -360,7 +371,8 @@
   .wish-star::before,
   .wish-star::after,
   .hero__scroll-hint::after,
-  .constellation-sky::after {
+  .constellation-sky::after,
+  .sync-dot {
     animation: none !important;
   }
 

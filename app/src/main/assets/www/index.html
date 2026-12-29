@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Our Story — 4 May 2022 to 2027</title>
-  <meta name="description" content="Our real story from 4 May 2022 to 4 May 2027 — school days, Shillong, late-night video calls under the blanket, long-awaited reunions, and every chapter still to come.">
+  <title>Our Shared Diary — Written Together</title>
+  <meta name="description" content="Our New Year 2027 Hybrid Couple Diary — a shared place for both of us to write every date, late-night call, and sweet memory, synced free across both phones with the same Gmail.">
   <meta name="theme-color" content="#FBF7F2" id="meta-theme-color">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23FBF7F2'/%3E%3Cpath d='M32 49s-16-10.1-20.4-20.1C8.3 21.6 12.3 14 20 13.3c4.5-.4 8.3 2 12 6.1 3.7-4.1 7.5-6.5 12-6.1 7.7.7 11.7 8.3 8.4 15.6C48 38.9 32 49 32 49z' fill='%23B55858'/%3E%3C/svg%3E">
 
@@ -35,17 +35,17 @@
 
   <!-- Floating Editorial Header -->
   <header class="site-header" id="site-header" data-glass>
-    <a href="#top" class="brand-mark" aria-label="Our Story — Home">
-      <span id="brand-title">Our Story</span>
+    <a href="#top" class="brand-mark" aria-label="Our Shared Diary — Home">
+      <span id="brand-title">Our Shared Diary</span>
       <span class="brand-mark__year" id="brand-year">2022 — 2027</span>
     </a>
 
     <nav class="nav-links" aria-label="Primary sections">
       <a href="#chapters" data-nav="chapters">Our Story</a>
-      <a href="#memories" data-nav="memories">Memories</a>
+      <a href="#memories" data-nav="memories">Diary</a>
       <a href="#soundtrack" data-nav="soundtrack">Soundtrack</a>
       <a href="#letter" data-nav="letter">Letter</a>
-      <a href="#wishes" data-nav="wishes">4 May</a>
+      <a href="#wishes" data-nav="wishes">2027</a>
     </nav>
 
     <div class="header-actions">
@@ -66,6 +66,11 @@
           <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
         </svg>
         <span id="header-audio-label" class="audio-btn__label">Sound</span>
+      </button>
+
+      <button type="button" class="sync-btn" id="header-sync-btn" data-status="offline" aria-label="Cloud sync — sign in to sync across both phones" title="Cloud sync">
+        <span class="sync-dot" id="header-sync-dot" aria-hidden="true"></span>
+        <span id="header-sync-label" class="sync-btn__label">Sync</span>
       </button>
 
       <button type="button" class="theme-btn" id="theme-toggle-btn" aria-label="Switch to candlelit dark theme" aria-pressed="false" title="Switch theme">
@@ -97,7 +102,7 @@
 
   <!-- Opening Wax-Seal Envelope Curtain -->
   <div class="intro-curtain" id="intro-curtain" role="dialog" aria-modal="true" aria-label="Opening letter envelope">
-    <p class="intro-curtain__kicker" id="intro-kicker">Together since 4 May 2022</p>
+    <p class="intro-curtain__kicker" id="intro-kicker">Happy New Year 2027 · Our Shared Diary</p>
     <div class="envelope" id="intro-envelope">
       <div class="envelope__letter-peek" aria-hidden="true">
         <p class="envelope__note" id="envelope-peek-title">For My Love</p>
@@ -105,13 +110,13 @@
       </div>
       <div class="envelope__body" aria-hidden="true"></div>
       <div class="envelope__flap" aria-hidden="true"></div>
-      <button type="button" class="wax-seal" id="wax-seal-btn" aria-label="Break wax seal and open Our Story">
+      <button type="button" class="wax-seal" id="wax-seal-btn" aria-label="Break wax seal and open Our Shared Diary">
         <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true">
           <path d="M12 20.6s-7.2-4.55-9.2-9.05C1.35 8.28 3.15 4.8 6.6 4.5c2.02-.17 3.74.92 5.4 2.75 1.66-1.83 3.38-2.92 5.4-2.75 3.45.3 5.25 3.78 3.8 7.05-2 4.5-9.2 9.05-9.2 9.05z"/>
         </svg>
       </button>
     </div>
-    <p class="intro-curtain__hint" id="envelope-note">For you — saved for our 4 May</p>
+    <p class="intro-curtain__hint" id="envelope-note">Happy New Year — our shared diary awaits</p>
     <button type="button" class="intro-skip" id="intro-skip-btn">Skip intro</button>
   </div>
 
@@ -124,9 +129,9 @@
       </div>
 
       <div class="hero__content container">
-        <p class="hero__eyebrow" id="hero-eyebrow" data-reveal>4 May 2022 · Our Story, Part 1</p>
-        <h1 class="hero__title" id="hero-title" data-reveal>From School Days to Forever</h1>
-        <p class="hero__subtitle" id="hero-subtitle" data-reveal>Through ups and downs, a Shillong bus ride that brought us back, late-night video calls under the blanket, and every long wait that turned into a reunion.</p>
+        <p class="hero__eyebrow" id="hero-eyebrow" data-reveal>Happy New Year 2027 · Our Shared Diary</p>
+        <h1 class="hero__title" id="hero-title" data-reveal>Our Little World, Written Together</h1>
+        <p class="hero__subtitle" id="hero-subtitle" data-reveal>Through ups and downs, a Shillong bus ride that brought us back, late-night video calls under the blanket, and every new day we both get to write here together.</p>
 
         <div class="hero__actions" data-reveal>
           <button type="button" class="btn btn--primary" id="hero-play-deck-btn">
@@ -135,7 +140,7 @@
             </svg>
             <span>Play Story Deck</span>
           </button>
-          <a href="#stats" class="btn btn--ghost">Read at your own pace</a>
+          <a href="#memories" class="btn btn--ghost">Open Shared Diary</a>
         </div>
 
         <div class="anniversary-bar" id="anniversary-bar" aria-live="polite" data-glass data-reveal>
@@ -150,7 +155,7 @@
           </div>
         </div>
 
-        <p class="part-note" id="hero-part-note" data-reveal>Part 1 · More memories coming soon</p>
+        <p class="part-note" id="hero-part-note" data-reveal>Happy New Year 2027 · Both of us can write here</p>
 
         <a href="#stats" class="hero__scroll-hint" aria-label="Scroll to our story in numbers">
           <span>Scroll slowly</span>
@@ -180,7 +185,7 @@
           <span class="section__kicker">Our Story</span>
           <h2 class="section__title" id="chapters-title">How we kept finding our way back</h2>
           <p class="section__subtitle">From Class 8 through Shillong, long distance, and reunions that made every wait worth it.</p>
-          <p class="part-note" id="chapters-part-note">Part 1 · More chapters coming soon</p>
+          <p class="part-note" id="chapters-part-note">Happy New Year 2027 · Both of us can write here</p>
         </header>
 
         <div class="season-tabs" id="season-tabs" role="tablist" aria-label="Chapters of our story" data-reveal></div>
@@ -188,16 +193,28 @@
       </div>
     </section>
 
-    <!-- 4. Polaroid Scrapbook Memories -->
+    <!-- 4. Polaroid Shared Diary -->
     <section class="section" id="memories" aria-labelledby="memories-title">
       <div class="container">
         <header class="section__header" data-reveal>
-          <span class="section__kicker">Scrapbook</span>
-          <h2 class="section__title" id="memories-title">Frames we kept</h2>
-          <p class="section__subtitle">Click any photograph to linger over the note tucked behind it.</p>
+          <span class="section__kicker">Shared Diary</span>
+          <h2 class="section__title" id="memories-title">Events we write together</h2>
+          <p class="section__subtitle">Tap any Polaroid to read the note tucked behind it — or write a new event from either phone.</p>
         </header>
 
-        <div class="memory-filters" id="memory-filters" role="group" aria-label="Filter memories by tag" data-reveal></div>
+        <div class="memory-filters" id="memory-filters" role="group" aria-label="Filter diary events by tag" data-reveal></div>
+
+        <div class="diary-toolbar" data-reveal>
+          <button type="button" class="btn btn--primary diary-write-btn" id="write-event-btn">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+            <span>Write an Event</span>
+          </button>
+          <p class="diary-sync-note" id="diary-sync-note">Sign in with the same Gmail to sync across both phones.</p>
+        </div>
+
         <div class="polaroid-grid" id="polaroid-grid"></div>
       </div>
     </section>
@@ -370,9 +387,9 @@
     <footer class="closing-footer">
       <div class="container">
         <p class="section__kicker" id="closing-anniversary" style="margin-bottom:0.85rem;">Together since 4 May 2022</p>
-        <h2 class="closing-footer__title" id="closing-title" data-reveal>See you on 4 May 2027</h2>
-        <p class="closing-footer__subtitle" id="closing-subtitle" data-reveal>This is just Part 1. I still have so many memories to write down here, one by one — because every single piece of us deserves to be kept.</p>
-        <p class="part-note" id="footer-part-note" data-reveal>Part 1 · More chapters coming soon</p>
+        <h2 class="closing-footer__title" id="closing-title" data-reveal>Here's to every page we write in 2027</h2>
+        <p class="closing-footer__subtitle" id="closing-subtitle" data-reveal>Whenever something sweet happens — big or small — write it here. My memories, your memories, our story in one place.</p>
+        <p class="part-note" id="footer-part-note" data-reveal>Happy New Year 2027 · Both of us can write here</p>
 
         <div class="closing-footer__actions" data-reveal>
           <button type="button" class="btn btn--primary" id="footer-play-deck-btn">Play Story Deck</button>
@@ -392,7 +409,7 @@
         <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
         <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
       </svg>
-      <span>Seasons</span>
+      <span>Story</span>
     </a>
     <a href="#memories" data-nav="memories">
       <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -400,7 +417,7 @@
         <circle cx="8.5" cy="8.5" r="1.5"></circle>
         <polyline points="21 15 16 10 5 21"></polyline>
       </svg>
-      <span>Photos</span>
+      <span>Diary</span>
     </a>
     <button type="button" id="mobile-deck-btn" style="color: var(--accent);">
       <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
@@ -415,12 +432,11 @@
       </svg>
       <span>Letter</span>
     </a>
-    <button type="button" id="mobile-edit-btn">
+    <button type="button" id="mobile-sync-btn" aria-label="Open Cloud Sync">
       <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M12 20h9"></path>
-        <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+        <path d="M21 12a9 9 0 0 1-9 9m9-9a9 9 0 0 0-9-9m9 9H3m9 9a9 9 0 0 1-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 0 1 9-9"></path>
       </svg>
-      <span>Edit</span>
+      <span>Sync</span>
     </button>
   </nav>
 
@@ -507,6 +523,15 @@
         <p class="lightbox__meta" id="lightbox-meta">Date · Location</p>
         <p class="lightbox__story" id="lightbox-story"></p>
         <div class="story-quote" id="lightbox-quote" hidden></div>
+        <div class="lightbox__actions" id="lightbox-actions">
+          <button type="button" class="btn btn--ghost btn--small" id="lightbox-edit-btn">Edit</button>
+          <button type="button" class="btn btn--ghost btn--small" id="lightbox-delete-btn">Delete</button>
+          <div class="polaroid__confirm" id="lightbox-delete-confirm" hidden>
+            <span>Delete?</span>
+            <button type="button" class="btn btn--ghost btn--small" id="lightbox-delete-cancel">Cancel</button>
+            <button type="button" class="btn btn--primary btn--small" id="lightbox-delete-yes">Yes</button>
+          </div>
+        </div>
       </div>
 
       <button type="button" class="lightbox__next" id="lightbox-next-btn" aria-label="Next memory">
@@ -517,6 +542,107 @@
     </div>
   </div>
 
+  <!-- Quick Write / Edit Diary Event Modal -->
+  <div class="entry-modal" id="entry-modal" role="dialog" aria-modal="true" aria-labelledby="entry-modal-title" aria-hidden="true">
+    <div class="entry-modal__backdrop" id="entry-modal-backdrop"></div>
+    <div class="entry-modal__dialog" role="document" data-glass>
+      <header class="entry-modal__header">
+        <div>
+          <h2 id="entry-modal-title">Write a New Event</h2>
+          <p class="entry-modal__subtitle">Save a moment together — it syncs across both phones when signed in.</p>
+        </div>
+        <button type="button" class="icon-btn" id="entry-modal-close" aria-label="Close event editor">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </header>
+
+      <form id="entry-form" autocomplete="off">
+        <div class="entry-modal__body">
+          <div class="editor-group">
+            <label class="editor-label" for="entry-title">Event title</label>
+            <input type="text" id="entry-title" class="editor-input" maxlength="160" placeholder="e.g. Late-night chai & video call" required>
+          </div>
+
+          <div class="entry-modal__grid">
+            <div class="editor-group">
+              <label class="editor-label" for="entry-date-input">Date</label>
+              <input type="text" id="entry-date-input" class="editor-input" maxlength="80" placeholder="1 Jan 2027">
+            </div>
+            <div class="editor-group">
+              <label class="editor-label" for="entry-location">Location</label>
+              <input type="text" id="entry-location" class="editor-input" maxlength="120" placeholder="e.g. Shillong, Guwahati, Call">
+            </div>
+          </div>
+
+          <div class="editor-group">
+            <span class="editor-label" id="entry-author-label">Who wrote this?</span>
+            <div class="entry-modal__author-pills" id="entry-author-pills" role="group" aria-labelledby="entry-author-label">
+              <button type="button" class="entry-author-pill" data-author-value="Him" aria-pressed="false">Him</button>
+              <button type="button" class="entry-author-pill" data-author-value="Her" aria-pressed="false">Her</button>
+              <button type="button" class="entry-author-pill is-active" data-author-value="Us" aria-pressed="true">Us</button>
+            </div>
+            <input type="hidden" id="entry-author" value="Us">
+          </div>
+
+          <div class="entry-modal__grid">
+            <div class="editor-group">
+              <label class="editor-label" for="entry-tag">Tag</label>
+              <select id="entry-tag" class="editor-input">
+                <option value="Date">Date</option>
+                <option value="Reunion">Reunion</option>
+                <option value="Long Distance">Long Distance</option>
+                <option value="Daily">Daily</option>
+                <option value="Beginning">Beginning</option>
+                <option value="Forever">Forever</option>
+              </select>
+            </div>
+            <div class="editor-group">
+              <label class="editor-label" for="entry-mood">Mood</label>
+              <select id="entry-mood" class="editor-input">
+                <option value="Sweet">Sweet</option>
+                <option value="Grateful">Grateful</option>
+                <option value="Cozy">Cozy</option>
+                <option value="Happy">Happy</option>
+                <option value="Unforgettable">Unforgettable</option>
+                <option value="Dreamy">Dreamy</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="editor-group">
+            <label class="editor-label" for="entry-caption">Short Polaroid caption</label>
+            <input type="text" id="entry-caption" class="editor-input" maxlength="200" placeholder="A one-line note under the photo">
+          </div>
+
+          <div class="editor-group">
+            <label class="editor-label" for="entry-story">Diary story</label>
+            <textarea id="entry-story" class="editor-textarea" rows="4" maxlength="4000" placeholder="Write everything you want to remember about this moment..." required></textarea>
+          </div>
+
+          <div class="editor-group">
+            <span class="editor-label">Optional photo</span>
+            <div class="entry-modal__photo-row">
+              <img id="entry-photo-preview" src="assets/memory_picnic.png" alt="Selected event photo preview" class="entry-modal__preview" hidden>
+              <label class="editor-upload-btn" for="entry-photo-file">
+                Choose photo
+                <input type="file" id="entry-photo-file" accept="image/*" class="sr-only">
+              </label>
+              <button type="button" class="btn btn--ghost btn--small" id="entry-photo-clear" hidden>Remove photo</button>
+            </div>
+          </div>
+        </div>
+
+        <footer class="entry-modal__footer">
+          <button type="button" class="btn btn--ghost" id="entry-cancel-btn">Cancel</button>
+          <button type="submit" class="btn btn--primary" id="entry-save-btn">Save Event</button>
+        </footer>
+      </form>
+    </div>
+  </div>
+
   <!-- Slide-Over Personalize Studio Drawer -->
   <aside id="editor-drawer" role="dialog" aria-modal="true" aria-label="Personalize Studio" aria-hidden="true">
     <div class="drawer__backdrop" id="drawer-backdrop"></div>
@@ -524,7 +650,7 @@
       <header class="drawer__header">
         <div>
           <h2>Personalize Studio</h2>
-          <p style="font-size:0.75rem; color:var(--ink-muted); margin-top:0.15rem;">Every edit saves automatically to your browser.</p>
+          <p style="font-size:0.75rem; color:var(--ink-muted); margin-top:0.15rem;">Every edit saves locally and syncs when signed in.</p>
         </div>
         <button type="button" class="icon-btn" id="drawer-close-btn" aria-label="Close Personalize Studio">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -535,11 +661,12 @@
       </header>
 
       <div class="drawer__tabs" role="tablist" aria-label="Editor sections">
-        <button type="button" class="drawer__tab is-active" data-editor-tab="basics" role="tab" aria-selected="true">Basics</button>
-        <button type="button" class="drawer__tab" data-editor-tab="chapters" role="tab" aria-selected="false">Chapters &amp; Stats</button>
-        <button type="button" class="drawer__tab" data-editor-tab="memories" role="tab" aria-selected="false">Memories</button>
-        <button type="button" class="drawer__tab" data-editor-tab="letter" role="tab" aria-selected="false">Letter &amp; Traits</button>
-        <button type="button" class="drawer__tab" data-editor-tab="backup" role="tab" aria-selected="false">Backup</button>
+        <button type="button" class="drawer__tab is-active" data-editor-tab="basics" data-tab="basics" role="tab" aria-selected="true">Basics</button>
+        <button type="button" class="drawer__tab" data-editor-tab="chapters" data-tab="chapters" role="tab" aria-selected="false">Chapters &amp; Stats</button>
+        <button type="button" class="drawer__tab" data-editor-tab="memories" data-tab="memories" role="tab" aria-selected="false">Diary</button>
+        <button type="button" class="drawer__tab" data-editor-tab="letter" data-tab="letter" role="tab" aria-selected="false">Letter &amp; Traits</button>
+        <button type="button" class="drawer__tab" data-editor-tab="sync" data-tab="sync" role="tab" aria-selected="false">Sync</button>
+        <button type="button" class="drawer__tab" data-editor-tab="backup" data-tab="backup" role="tab" aria-selected="false">Backup</button>
       </div>
 
       <div class="drawer__body" id="drawer-body"></div>
@@ -554,9 +681,10 @@
   <!-- Live Toast Notification -->
   <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
 
-  <!-- Classic Scripts (load order matters; no ES modules) -->
+  <!-- Scripts (load order preserved; Firebase sync loads as ES module) -->
   <script src="scripts/data.js"></script>
   <script src="scripts/effects.js"></script>
   <script src="scripts/app.js"></script>
+  <script type="module" src="scripts/firebase-sync.mjs"></script>
 </body>
 </html>

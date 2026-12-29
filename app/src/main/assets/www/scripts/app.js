@@ -28,7 +28,20 @@
     confirmDeleteMap: {},
     toastTimer: null,
     anniversaryTimer: null,
-    pills: { mode: null, chapters: null, filters: null }
+    pills: { mode: null, chapters: null, filters: null },
+    editingEntryId: null,
+    entryPhotoDataUrl: null,
+    entryPhotoCleared: false,
+    entrySaving: false,
+    confirmPolaroidDeleteId: null,
+    lightboxDeleteArmed: false,
+    sync: { available: false, user: null, status: 'offline', error: null, needsExternalBrowser: false },
+    syncUnsub: null,
+    syncListenersStartedForUid: null,
+    syncSeededForUid: null,
+    profileSyncTimer: null,
+    suppressProfileSync: false,
+    memorySyncTimers: {}
   };
 
   /* -------------------- Utilities -------------------- */
@@ -121,6 +134,245 @@
       showToast((result && result.error) || 'Browser storage is full. Try a smaller photo or export a backup.');
     }
     return result || { ok: false };
+  }
+
+  /* -------------------- Real-Time Cloud Sync (DiarySync) -------------------- */
+
+  function getDiarySync() {
+    return window.DiarySync || null;
+  }
+
+  function isSyncSignedIn() {
+    var ds = getDiarySync();
+    return !!(ds && typeof ds.getUser === 'function' && ds.getUser());
+  }
+
+  function syncProfileDebounced() {
+    if (state.suppressProfileSync || !isSyncSignedIn()) return;
+    if (state.profileSyncTimer) clearTimeout(state.profileSyncTimer);
+    state.profileSyncTimer = setTimeout(function () {
+      state.profileSyncTimer = null;
+      var ds = getDiarySync();
+      if (!ds || typeof ds.saveProfile !== 'function' || !ds.getUser()) return;
+      Promise.resolve(ds.saveProfile(state.data)).catch(function () {
+        // Error state is surfaced via onStateChange
+      });
+    }, 400);
+  }
+
+  function syncEntryIfSignedIn(entry) {
+    if (!entry || !isSyncSignedIn()) return Promise.resolve({ skipped: true });
+    var ds = getDiarySync();
+    if (!ds || typeof ds.upsertEntry !== 'function') return Promise.resolve({ skipped: true });
+    return Promise.resolve(ds.upsertEntry(entry)).catch(function () {
+      return { ok: false };
+    });
+  }
+
+  function syncEntryDebounced(entry) {
+    if (!entry || !entry.id || !isSyncSignedIn()) return;
+    var key = String(entry.id);
+    if (state.memorySyncTimers[key]) clearTimeout(state.memorySyncTimers[key]);
+    state.memorySyncTimers[key] = setTimeout(function () {
+      delete state.memorySyncTimers[key];
+      syncEntryIfSignedIn(entry);
+    }, 500);
+  }
+
+  function deleteEntryRemoteIfSignedIn(entryId) {
+    if (!entryId || !isSyncSignedIn()) return Promise.resolve({ skipped: true });
+    var ds = getDiarySync();
+    if (!ds || typeof ds.deleteEntry !== 'function') return Promise.resolve({ skipped: true });
+    return Promise.resolve(ds.deleteEntry(entryId)).catch(function () {
+      return { ok: false };
+    });
+  }
+
+  function updateSyncUI() {
+    var s = state.sync || {};
+    var status = s.status || 'offline';
+    var user = s.user || null;
+
+    var headerBtn = $('header-sync-btn');
+    var headerLabel = $('header-sync-label');
+    if (headerBtn) {
+      headerBtn.setAttribute('data-status', status);
+      headerBtn.classList.toggle('is-synced', status === 'synced');
+      headerBtn.classList.toggle('is-syncing', status === 'syncing');
+      headerBtn.classList.toggle('is-error', status === 'error');
+      var btnTitle = user
+        ? ('Synced as ' + (user.email || 'Google account'))
+        : (status === 'syncing' ? 'Syncing…' : 'Sign in to sync across both phones');
+      headerBtn.setAttribute('aria-label', btnTitle);
+      headerBtn.setAttribute('title', btnTitle);
+    }
+    if (headerLabel) {
+      if (status === 'syncing') headerLabel.textContent = 'Syncing';
+      else if (status === 'synced' && user) headerLabel.textContent = 'Synced';
+      else if (status === 'error') headerLabel.textContent = 'Retry';
+      else headerLabel.textContent = 'Sync';
+    }
+
+    var noteEl = $('diary-sync-note');
+    if (noteEl) {
+      if (user && status === 'synced') {
+        noteEl.textContent = 'Synced live with ' + (user.email || 'your Gmail');
+        noteEl.setAttribute('data-status', 'synced');
+      } else if (user && status === 'syncing') {
+        noteEl.textContent = 'Syncing diary across devices…';
+        noteEl.setAttribute('data-status', 'syncing');
+      } else if (status === 'error') {
+        noteEl.textContent = s.error || 'Sync paused — saved safely on this device.';
+        noteEl.setAttribute('data-status', 'error');
+      } else if (s.available) {
+        noteEl.textContent = 'Sign in with the same Gmail to sync across both phones.';
+        noteEl.setAttribute('data-status', 'signed-out');
+      } else {
+        noteEl.textContent = 'Saving on this device · Open Cloud Sync to connect Gmail.';
+        noteEl.setAttribute('data-status', 'offline');
+      }
+    }
+
+    var drawerStatus = $('drawer-save-status');
+    if (drawerStatus && user) {
+      drawerStatus.textContent = status === 'syncing' ? 'Syncing…' : (status === 'synced' ? 'Synced live' : 'Saved locally');
+    }
+
+    if (isDrawerOpen() && state.activeEditorTab === 'sync') {
+      renderEditorBody();
+    }
+  }
+
+  function mergeCloudProfile(profile) {
+    if (!profile || typeof profile !== 'object') return;
+    state.suppressProfileSync = true;
+    try {
+      var keys = ['meta', 'stats', 'chapters', 'traits', 'soundtrack', 'letter', 'wishes', 'deckHighlights'];
+      keys.forEach(function (k) {
+        if (profile[k] === undefined || profile[k] === null) return;
+        if (k === 'meta' && typeof profile.meta === 'object') {
+          state.data.meta = Object.assign({}, state.data.meta || {}, profile.meta);
+        } else {
+          state.data[k] = profile[k];
+        }
+      });
+      saveData(true);
+
+      var activeEl = document.activeElement;
+      var typingInDrawer = !!(activeEl && isDrawerOpen() && $('drawer-body') && $('drawer-body').contains(activeEl));
+      if (!typingInDrawer) {
+        renderMeta();
+        renderStats();
+        renderChapters();
+        renderSoundtrack();
+        renderTraits();
+        renderLetter();
+        renderWishes();
+        if (isDrawerOpen() && state.activeEditorTab !== 'sync') {
+          renderEditorBody();
+        }
+      }
+    } finally {
+      state.suppressProfileSync = false;
+    }
+  }
+
+  function sortDiaryEntries(entries) {
+    return entries.slice().sort(function (a, b) {
+      var aSort = Number.isFinite(Number(a && a.sortOrder)) ? Number(a.sortOrder) : null;
+      var bSort = Number.isFinite(Number(b && b.sortOrder)) ? Number(b.sortOrder) : null;
+      if (aSort !== null && bSort !== null && aSort !== bSort) return aSort - bSort;
+      var aCreated = Number(a && a.createdAt) || 0;
+      var bCreated = Number(b && b.createdAt) || 0;
+      return bCreated - aCreated;
+    });
+  }
+
+  function mergeCloudEntries(entries) {
+    if (!Array.isArray(entries)) return;
+    state.data.memories = sortDiaryEntries(entries);
+    saveData(true);
+
+    var openMemId = null;
+    if (state.lightboxIdx !== -1 && state.filteredMemories[state.lightboxIdx]) {
+      openMemId = state.filteredMemories[state.lightboxIdx].id;
+    }
+
+    renderMemories(false);
+    if (state.storyActive) renderStoryDeck();
+
+    if (openMemId) {
+      var nextIdx = -1;
+      for (var i = 0; i < state.filteredMemories.length; i++) {
+        if (state.filteredMemories[i].id === openMemId) {
+          nextIdx = i;
+          break;
+        }
+      }
+      if (nextIdx !== -1) {
+        state.lightboxIdx = nextIdx;
+        updateLightboxContent();
+      } else {
+        closeLightbox();
+      }
+    }
+  }
+
+  function handleSyncStateChange(next) {
+    if (!next || typeof next !== 'object') return;
+    var prevUid = state.sync && state.sync.user ? state.sync.user.uid : null;
+    state.sync = {
+      available: !!next.available,
+      user: next.user || null,
+      status: next.status || 'offline',
+      error: next.error || null,
+      needsExternalBrowser: !!next.needsExternalBrowser
+    };
+    updateSyncUI();
+
+    var ds = getDiarySync();
+    var user = state.sync.user;
+    if (user && user.uid && ds) {
+      if (state.syncSeededForUid !== user.uid && typeof ds.seedIfEmpty === 'function') {
+        state.syncSeededForUid = user.uid;
+        Promise.resolve(ds.seedIfEmpty(state.data)).catch(function () {
+          // Handled inside DiarySync
+        });
+      }
+      if (state.syncListenersStartedForUid !== user.uid && typeof ds.startListeners === 'function') {
+        state.syncListenersStartedForUid = user.uid;
+        ds.startListeners({
+          onProfile: mergeCloudProfile,
+          onEntries: mergeCloudEntries
+        });
+      }
+    } else if (!user && prevUid) {
+      state.syncListenersStartedForUid = null;
+      state.syncSeededForUid = null;
+    }
+  }
+
+  function bindDiarySync() {
+    var ds = getDiarySync();
+    if (!ds || typeof ds.onStateChange !== 'function') return;
+    if (state.syncUnsub) return;
+
+    state.syncUnsub = ds.onStateChange(handleSyncStateChange);
+    handleSyncStateChange({
+      available: typeof ds.isAvailable === 'function' ? ds.isAvailable() : false,
+      user: typeof ds.getUser === 'function' ? ds.getUser() : null,
+      status: typeof ds.getStatus === 'function' ? ds.getStatus() : 'offline',
+      error: typeof ds.getLastError === 'function' ? ds.getLastError() : null,
+      needsExternalBrowser: window.self !== window.top
+    });
+  }
+
+  function todayIsoLocal() {
+    var now = new Date();
+    var y = now.getFullYear();
+    var m = String(now.getMonth() + 1).padStart(2, '0');
+    var d = String(now.getDate()).padStart(2, '0');
+    return y + '-' + m + '-' + d;
   }
 
   function triggerCelebrationAt(el) {
@@ -329,27 +581,29 @@
   function renderMeta() {
     var meta = state.data.meta || {};
     var year = meta.year || '2022 — 2027';
-    var partNote = meta.partNote || 'Part 1 · More chapters coming soon';
-    document.title = meta.heroTitle || 'Our Story — 4 May 2022 to 2027';
+    var partNote = meta.partNote || 'Happy New Year 2027 · Both of us can write here';
+    document.title = meta.heroTitle
+      ? (meta.heroTitle + ' — Our Shared Diary')
+      : 'Our Shared Diary — Written Together';
 
     var brandTitle = $('brand-title');
-    if (brandTitle) brandTitle.textContent = 'Our Story';
+    if (brandTitle) brandTitle.textContent = 'Our Shared Diary';
     var brandYear = $('brand-year');
     if (brandYear) brandYear.textContent = year;
 
     var introKicker = $('intro-kicker');
-    if (introKicker) introKicker.textContent = meta.anniversaryLabel || 'Together since 4 May 2022';
+    if (introKicker) introKicker.textContent = meta.anniversaryLabel || 'Happy New Year 2027 · Our Shared Diary';
     var envNote = $('envelope-note');
-    if (envNote) envNote.textContent = meta.envelopeNote || 'For you — saved for our 4 May';
+    if (envNote) envNote.textContent = meta.envelopeNote || 'Happy New Year — our shared diary awaits';
     var peekYear = $('envelope-peek-year');
     if (peekYear) peekYear.textContent = year;
     var peekTitle = $('envelope-peek-title');
     if (peekTitle) peekTitle.textContent = meta.partnerName ? ('For ' + meta.partnerName) : 'For you';
 
     var heroEyebrow = $('hero-eyebrow');
-    if (heroEyebrow) heroEyebrow.textContent = meta.heroEyebrow || '';
+    if (heroEyebrow) heroEyebrow.textContent = meta.heroEyebrow || 'Happy New Year 2027 · Our Shared Diary';
     var heroTitle = $('hero-title');
-    if (heroTitle) heroTitle.textContent = meta.heroTitle || 'From School Days to Forever';
+    if (heroTitle) heroTitle.textContent = meta.heroTitle || 'Our Little World, Written Together';
     var heroSubtitle = $('hero-subtitle');
     if (heroSubtitle) heroSubtitle.textContent = meta.heroSubtitle || '';
 
@@ -591,28 +845,61 @@
     var buildGrid = function () {
       if (!filtered.length) {
         gridEl.innerHTML =
-          '<p style="grid-column:1/-1; text-align:center; color:var(--ink-muted); padding:2rem 0;">No memories under this tag yet. Add one in Personalize Studio.</p>';
+          '<p style="grid-column:1/-1; text-align:center; color:var(--ink-muted); padding:2rem 0;">No diary events under this tag yet. Tap <strong>Write an Event</strong> above to add one.</p>';
         return;
       }
 
       gridEl.innerHTML = filtered
         .map(function (mem, idx) {
-          var tilt = Number.isFinite(Number(mem.tilt)) ? Number(mem.tilt) : (idx % 2 === 0 ? -1.8 : 1.6);
+          var tilt = Number.isFinite(Number(mem.tilt)) ? clamp(Number(mem.tilt), -6, 6) : (idx % 2 === 0 ? -1.8 : 1.6);
           var delay = (Math.min(idx, 5) * 0.045).toFixed(3) + 's';
+          var rawAuthor = String(mem.author || 'Us').trim();
+          var authorSlug = /him/i.test(rawAuthor) ? 'him' : (/her/i.test(rawAuthor) ? 'her' : 'us');
+          var rawMood = String(mem.mood || '').trim();
+          var isConfirming = state.confirmPolaroidDeleteId && state.confirmPolaroidDeleteId === mem.id;
+          var safeId = escapeHtml(mem.id || ('idx-' + idx));
           return (
-            '<article class="polaroid' + (isFilterSwitch ? ' is-visible' : '') + '" tabindex="0" role="button" data-memory-idx="' + idx + '"' +
+            '<article class="polaroid' + (isFilterSwitch ? ' is-visible' : '') + (isConfirming ? ' is-confirming' : '') + '" tabindex="0" role="button" data-memory-idx="' + idx + '" data-entry-id="' + safeId + '"' +
             (isFilterSwitch ? '' : ' data-reveal') + ' data-tilt style="--tilt:' + tilt + 'deg; --reveal-delay:' + delay + ';"' +
-            ' aria-label="Open memory: ' + escapeHtml(mem.title) + '">' +
+            ' aria-label="Open event: ' + escapeHtml(mem.title) + '">' +
             '  <span class="polaroid__tape" aria-hidden="true"></span>' +
             '  <div class="polaroid__frame">' +
             '    <img src="' + escapeHtml(safeImgSrc(mem.image, 'assets/memory_autumn.png')) + '"' +
             ' alt="' + escapeHtml(mem.title) + '" class="polaroid__img" loading="lazy" decoding="async">' +
+            '    <div class="polaroid__actions">' +
+            '      <button type="button" class="polaroid__icon-btn" data-polaroid-edit="' + idx + '" aria-label="Edit event: ' + escapeHtml(mem.title) + '" title="Edit event">' +
+            '        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+            '          <path d="M12 20h9"></path>' +
+            '          <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>' +
+            '        </svg>' +
+            '      </button>' +
+            '      <button type="button" class="polaroid__icon-btn polaroid__icon-btn--delete" data-polaroid-delete="' + safeId + '" aria-label="Delete event: ' + escapeHtml(mem.title) + '" title="Delete event">' +
+            '        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+            '          <polyline points="3 6 5 6 21 6"></polyline>' +
+            '          <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>' +
+            '          <path d="M10 11v6"></path>' +
+            '          <path d="M14 11v6"></path>' +
+            '          <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>' +
+            '        </svg>' +
+            '      </button>' +
+            '    </div>' +
+            (isConfirming
+              ? '    <div class="polaroid__confirm" role="alertdialog" aria-label="Confirm delete">' +
+                '      <span>Delete?</span>' +
+                '      <button type="button" class="btn btn--ghost btn--small" data-confirm-cancel="' + safeId + '">Cancel</button>' +
+                '      <button type="button" class="btn btn--primary btn--small" data-confirm-delete="' + safeId + '">Yes</button>' +
+                '    </div>'
+              : '') +
             '  </div>' +
             '  <p class="polaroid__caption">' + escapeHtml(mem.caption || mem.title) + '</p>' +
             '  <p class="polaroid__meta">' +
             '    <span>' + escapeHtml(mem.date) + '</span>' +
             (mem.location ? ' · <span>' + escapeHtml(mem.location) + '</span>' : '') +
             '  </p>' +
+            '  <div class="polaroid__meta" style="margin-top:0.35rem; gap:0.4rem; display:flex; flex-wrap:wrap; align-items:center; justify-content:center;">' +
+            '    <span class="polaroid__author" data-author="' + authorSlug + '">' + escapeHtml(rawAuthor) + '</span>' +
+            (rawMood ? '    <span class="polaroid__mood">' + escapeHtml(rawMood) + '</span>' : '') +
+            '  </div>' +
             '</article>'
           );
         })
@@ -984,6 +1271,15 @@
     document.body.classList.add('is-locked');
   }
 
+  function syncLightboxDeleteConfirm() {
+    var confirmBar = $('lightbox-delete-confirm');
+    var delBtn = $('lightbox-delete-btn');
+    var editBtn = $('lightbox-edit-btn');
+    if (confirmBar) confirmBar.hidden = !state.lightboxDeleteArmed;
+    if (delBtn) delBtn.hidden = !!state.lightboxDeleteArmed;
+    if (editBtn) editBtn.hidden = !!state.lightboxDeleteArmed;
+  }
+
   function closeLightbox() {
     var lb = $('lightbox');
     if (lb) {
@@ -991,7 +1287,9 @@
       lb.setAttribute('aria-hidden', 'true');
     }
     state.lightboxIdx = -1;
-    if (!state.storyActive && !isDrawerOpen()) {
+    state.lightboxDeleteArmed = false;
+    syncLightboxDeleteConfirm();
+    if (!state.storyActive && !isDrawerOpen() && !isEntryModalOpen()) {
       document.body.classList.remove('is-locked');
     }
   }
@@ -999,6 +1297,7 @@
   function stepLightbox(delta) {
     var list = state.filteredMemories || [];
     if (!list.length) return;
+    state.lightboxDeleteArmed = false;
     state.lightboxIdx = (state.lightboxIdx + delta + list.length) % list.length;
     updateLightboxContent();
   }
@@ -1022,7 +1321,8 @@
     if (title) title.textContent = mem.title || '';
     var metaEl = $('lightbox-meta');
     if (metaEl) {
-      metaEl.textContent = [mem.date, mem.location].filter(Boolean).join(' · ');
+      var authorPart = mem.author ? ('By ' + mem.author) : '';
+      metaEl.textContent = [mem.date, mem.location, authorPart, mem.mood].filter(Boolean).join(' · ');
     }
     var story = $('lightbox-story');
     if (story) story.textContent = mem.story || mem.caption || '';
@@ -1047,6 +1347,331 @@
         quoteWrap.innerHTML = '';
         quoteWrap.hidden = true;
       }
+    }
+
+    syncLightboxDeleteConfirm();
+  }
+
+  /* -------------------- Quick Write / Edit Event Modal -------------------- */
+
+  function isEntryModalOpen() {
+    var modal = $('entry-modal');
+    return !!(modal && modal.classList.contains('is-open'));
+  }
+
+  function setEntryAuthor(author) {
+    var next = String(author || 'Us').trim();
+    if (!/^(Him|Her|Us)$/i.test(next)) next = 'Us';
+    var normalized = next.charAt(0).toUpperCase() + next.slice(1).toLowerCase();
+    var hiddenInput = $('entry-author');
+    if (hiddenInput) hiddenInput.value = normalized;
+    document.querySelectorAll('#entry-author-pills .entry-author-pill').forEach(function (btn) {
+      var active = btn.getAttribute('data-author-value') === normalized;
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-pressed', String(active));
+    });
+  }
+
+  function setEntryPhotoPreview(src) {
+    var preview = $('entry-photo-preview');
+    var clearBtn = $('entry-photo-clear');
+    var hasPhoto = !!String(src || '').trim();
+    if (preview) {
+      if (hasPhoto) {
+        preview.src = safeImgSrc(src, 'assets/memory_picnic.png');
+        preview.hidden = false;
+      } else {
+        preview.hidden = true;
+      }
+    }
+    if (clearBtn) clearBtn.hidden = !hasPhoto;
+  }
+
+  function setSelectValueOrAdd(selectEl, value, fallback) {
+    if (!selectEl) return;
+    var target = String(value || fallback || '').trim();
+    if (!target) return;
+    var exists = Array.prototype.some.call(selectEl.options, function (opt) {
+      return opt.value.toLowerCase() === target.toLowerCase();
+    });
+    if (!exists) {
+      var opt = document.createElement('option');
+      opt.value = target;
+      opt.textContent = target;
+      selectEl.appendChild(opt);
+    }
+    for (var i = 0; i < selectEl.options.length; i++) {
+      if (selectEl.options[i].value.toLowerCase() === target.toLowerCase()) {
+        selectEl.selectedIndex = i;
+        break;
+      }
+    }
+  }
+
+  function openEntryModal(entry) {
+    var modal = $('entry-modal');
+    if (!modal) return;
+
+    var isEdit = !!(entry && entry.id);
+    state.editingEntryId = isEdit ? entry.id : null;
+    state.entryPhotoDataUrl = null;
+    state.entryPhotoCleared = false;
+    state.entrySaving = false;
+
+    var heading = $('entry-modal-title');
+    if (heading) heading.textContent = isEdit ? 'Edit Event' : 'Write a New Event';
+    var saveBtn = $('entry-save-btn');
+    if (saveBtn) {
+      saveBtn.disabled = false;
+      saveBtn.textContent = isEdit ? 'Save Changes' : 'Save Event';
+    }
+
+    var titleEl = $('entry-title');
+    var dateEl = $('entry-date-input');
+    var locEl = $('entry-location');
+    var tagEl = $('entry-tag');
+    var moodEl = $('entry-mood');
+    var capEl = $('entry-caption');
+    var storyEl = $('entry-story');
+    var fileEl = $('entry-photo-file');
+
+    if (titleEl) titleEl.value = isEdit ? (entry.title || '') : '';
+    if (dateEl) dateEl.value = isEdit ? (entry.date || '') : formatShortDate(todayIsoLocal());
+    if (locEl) locEl.value = isEdit ? (entry.location || '') : '';
+    setEntryAuthor(isEdit ? (entry.author || 'Us') : 'Us');
+    setSelectValueOrAdd(tagEl, isEdit ? entry.tag : 'Date', 'Date');
+    setSelectValueOrAdd(moodEl, isEdit ? entry.mood : 'Sweet', 'Sweet');
+    if (capEl) capEl.value = isEdit ? (entry.caption || '') : '';
+    if (storyEl) storyEl.value = isEdit ? (entry.story || '') : '';
+    if (fileEl) fileEl.value = '';
+    setEntryPhotoPreview(isEdit ? entry.image : '');
+
+    modal.classList.add('is-open');
+    modal.setAttribute('aria-hidden', 'false');
+    document.body.classList.add('is-locked');
+
+    if (titleEl) {
+      setTimeout(function () {
+        titleEl.focus();
+      }, 60);
+    }
+  }
+
+  function closeEntryModal() {
+    var modal = $('entry-modal');
+    if (modal) {
+      modal.classList.remove('is-open');
+      modal.setAttribute('aria-hidden', 'true');
+    }
+    state.editingEntryId = null;
+    state.entryPhotoDataUrl = null;
+    state.entryPhotoCleared = false;
+    state.entrySaving = false;
+    if (!state.storyActive && !isDrawerOpen() && state.lightboxIdx === -1) {
+      document.body.classList.remove('is-locked');
+    }
+  }
+
+  function handleEntryPhotoChange(file) {
+    if (!file) return;
+    var api = getDataApi();
+    if (!api || typeof api.fileToCompressedDataUrl !== 'function') {
+      showToast('Photo compression helper is unavailable.');
+      return;
+    }
+    showToast('Compressing photo…');
+    api
+      .fileToCompressedDataUrl(file, 960, 0.78)
+      .then(function (dataUrl) {
+        state.entryPhotoDataUrl = dataUrl;
+        state.entryPhotoCleared = false;
+        setEntryPhotoPreview(dataUrl);
+      })
+      .catch(function (err) {
+        showToast((err && err.message) || 'Could not process this image.');
+      });
+  }
+
+  function clearEntryPhoto() {
+    state.entryPhotoDataUrl = null;
+    state.entryPhotoCleared = true;
+    var fileEl = $('entry-photo-file');
+    if (fileEl) fileEl.value = '';
+    setEntryPhotoPreview('');
+  }
+
+  function handleEntryFormSubmit(e) {
+    e.preventDefault();
+    if (state.entrySaving) return;
+
+    var title = ($('entry-title') && $('entry-title').value || '').trim().slice(0, 160);
+    var story = ($('entry-story') && $('entry-story').value || '').trim().slice(0, 4000);
+    if (!title) {
+      showToast('Please give this event a title.');
+      if ($('entry-title')) $('entry-title').focus();
+      return;
+    }
+    if (!story) {
+      showToast('Please write a short diary story for this event.');
+      if ($('entry-story')) $('entry-story').focus();
+      return;
+    }
+
+    var dateVal = ($('entry-date-input') && $('entry-date-input').value || '').trim().slice(0, 80) || formatShortDate(todayIsoLocal());
+    var locVal = ($('entry-location') && $('entry-location').value || '').trim().slice(0, 120);
+    var authorVal = ($('entry-author') && $('entry-author').value || 'Us').trim().slice(0, 40);
+    var tagVal = ($('entry-tag') && $('entry-tag').value || 'Date').trim().slice(0, 40);
+    var moodVal = ($('entry-mood') && $('entry-mood').value || 'Sweet').trim().slice(0, 40);
+    var capVal = ($('entry-caption') && $('entry-caption').value || '').trim().slice(0, 200) || title;
+
+    if (!Array.isArray(state.data.memories)) state.data.memories = [];
+
+    var nowMs = Date.now();
+    var isEdit = !!state.editingEntryId;
+    var existingIdx = -1;
+    if (isEdit) {
+      for (var i = 0; i < state.data.memories.length; i++) {
+        if (state.data.memories[i].id === state.editingEntryId) {
+          existingIdx = i;
+          break;
+        }
+      }
+    }
+
+    var fallbackImages = [
+      'assets/memory_picnic.png',
+      'assets/memory_coffee.png',
+      'assets/memory_autumn.png',
+      'assets/memory_stargaze.png',
+      'assets/memory_december.png'
+    ];
+    var defaultImg = fallbackImages[Math.floor(Math.random() * fallbackImages.length)];
+
+    var entry;
+    if (existingIdx !== -1) {
+      var prev = state.data.memories[existingIdx];
+      var nextImg = state.entryPhotoDataUrl
+        ? state.entryPhotoDataUrl
+        : (state.entryPhotoCleared ? defaultImg : (prev.image || defaultImg));
+      entry = Object.assign({}, prev, {
+        title: title,
+        date: dateVal,
+        location: locVal,
+        author: authorVal,
+        tag: tagVal,
+        mood: moodVal,
+        caption: capVal,
+        story: story,
+        image: nextImg,
+        tilt: Number.isFinite(Number(prev.tilt)) ? clamp(Number(prev.tilt), -6, 6) : 0,
+        createdAt: Number(prev.createdAt) || nowMs,
+        updatedAt: Math.max(nowMs, Number(prev.createdAt) || nowMs)
+      });
+      state.data.memories[existingIdx] = entry;
+    } else {
+      var newId = 'ev_' + nowMs + '_' + Math.random().toString(36).slice(2, 7);
+      entry = {
+        id: newId,
+        title: title,
+        date: dateVal,
+        location: locVal,
+        author: authorVal,
+        tag: tagVal,
+        mood: moodVal,
+        caption: capVal,
+        story: story,
+        image: state.entryPhotoDataUrl || defaultImg,
+        tilt: Number((Math.random() * 4 - 2).toFixed(1)),
+        sortOrder: -nowMs,
+        createdAt: nowMs,
+        updatedAt: nowMs
+      };
+      state.data.memories.unshift(entry);
+      state.activeMemoryTag = 'All';
+    }
+
+    var saveBtn = $('entry-save-btn');
+    state.entrySaving = true;
+    if (saveBtn) {
+      saveBtn.disabled = true;
+      saveBtn.textContent = 'Saving…';
+    }
+
+    var saveRes = saveData(false);
+    if (!saveRes.ok && state.entryPhotoDataUrl) {
+      // Revert if localStorage overflowed on an oversized photo
+      if (existingIdx !== -1) {
+        state.data.memories[existingIdx] = prev;
+      } else {
+        state.data.memories.shift();
+      }
+      state.entrySaving = false;
+      if (saveBtn) {
+        saveBtn.disabled = false;
+        saveBtn.textContent = isEdit ? 'Save Changes' : 'Save Event';
+      }
+      return;
+    }
+
+    state.confirmPolaroidDeleteId = null;
+    renderMemories(false);
+    if (state.storyActive) renderStoryDeck();
+    if (state.lightboxIdx !== -1 && isEdit) {
+      var newLbIdx = -1;
+      for (var j = 0; j < state.filteredMemories.length; j++) {
+        if (state.filteredMemories[j].id === entry.id) {
+          newLbIdx = j;
+          break;
+        }
+      }
+      if (newLbIdx !== -1) {
+        state.lightboxIdx = newLbIdx;
+        updateLightboxContent();
+      }
+    }
+    if (isDrawerOpen() && state.activeEditorTab === 'memories') {
+      renderEditorBody();
+    }
+
+    closeEntryModal();
+
+    if (isSyncSignedIn()) {
+      syncEntryIfSignedIn(entry).then(function () {
+        showToast(isEdit ? 'Event updated & synced.' : 'Event saved & synced to both phones.');
+      });
+    } else {
+      showToast('Saved on this device · Tap Sync to share across both phones');
+    }
+  }
+
+  function deleteDiaryEntryById(entryId) {
+    if (!entryId || !Array.isArray(state.data.memories)) return;
+    var idx = -1;
+    for (var i = 0; i < state.data.memories.length; i++) {
+      if (state.data.memories[i].id === entryId) {
+        idx = i;
+        break;
+      }
+    }
+    if (idx === -1) return;
+
+    state.data.memories.splice(idx, 1);
+    state.confirmPolaroidDeleteId = null;
+    state.lightboxDeleteArmed = false;
+    saveData(true);
+    renderMemories(false);
+    if (state.storyActive) renderStoryDeck();
+    if (state.lightboxIdx !== -1) closeLightbox();
+    if (isDrawerOpen() && state.activeEditorTab === 'memories') {
+      renderEditorBody();
+    }
+
+    if (isSyncSignedIn()) {
+      deleteEntryRemoteIfSignedIn(entryId).then(function () {
+        showToast('Event deleted from both phones.');
+      });
+    } else {
+      showToast('Event deleted from this device.');
     }
   }
 
@@ -1686,6 +2311,48 @@
     );
   }
 
+  function renderEditorSync() {
+    var s = state.sync || {};
+    var user = s.user || null;
+    var status = s.status || 'offline';
+    var showFallback = !!(s.needsExternalBrowser || (status === 'error' && s.error));
+    var currentUrl = escapeHtml(window.location.href || '#');
+    var statusText = user
+      ? (status === 'syncing' ? 'Syncing your diary across devices…' : (status === 'synced' ? 'Live sync active across both phones' : (s.error || 'Connected — waiting to sync')))
+      : (s.error || (s.available ? 'Not signed in yet — everything is saved locally on this device.' : 'Cloud sync is warming up or unavailable offline.'));
+
+    return (
+      '<div class="sync-card" data-glass>' +
+      '  <div class="editor-card__head">' +
+      '    <strong>Free Gmail Cloud Sync</strong>' +
+      '    <span class="sync-dot" data-status="' + escapeHtml(status) + '" aria-hidden="true"></span>' +
+      '  </div>' +
+      '  <p style="font-size:0.88rem; color:var(--ink-soft); line-height:1.55; margin-bottom:0.9rem;">' +
+      '    Sign in with the same Gmail on both phones — every event, photo, chapter, letter &amp; wish syncs free in real time.' +
+      '  </p>' +
+      '  <ol class="sync-card__steps">' +
+      '    <li>Tap <strong>Sign in with Google</strong> on this phone.</li>' +
+      '    <li>Open the same link on the second phone and sign in with the <strong>same Gmail</strong>.</li>' +
+      '  </ol>' +
+      (user
+        ? '  <div class="sync-card__email">' + escapeHtml(user.email || user.displayName || 'Signed in') + '</div>'
+        : '') +
+      '  <p style="font-size:0.8rem; color:' + (status === 'error' ? 'var(--accent)' : 'var(--ink-muted)') + '; margin:0.75rem 0 1rem;">' +
+      escapeHtml(statusText) +
+      '  </p>' +
+      '  <div style="display:flex; flex-wrap:wrap; gap:0.6rem;">' +
+      (!user
+        ? '    <button type="button" class="btn btn--primary btn--small" id="sync-signin-btn">Sign in with Google</button>'
+        : '    <button type="button" class="btn btn--primary btn--small" id="sync-now-btn">Sync Now</button>' +
+          '    <button type="button" class="btn btn--ghost btn--small" id="sync-signout-btn">Sign Out</button>') +
+      '  </div>' +
+      '  <a href="' + currentUrl + '" target="_blank" rel="noopener" class="btn btn--ghost btn--small" id="sync-open-browser"' +
+      (showFallback ? ' style="margin-top:0.85rem; display:inline-flex;"' : ' hidden') + '>' +
+      'Open in Browser to Sign In</a>' +
+      '</div>'
+    );
+  }
+
   function renderEditorBackup() {
     var armed = state.confirmResetArmed;
     return (
@@ -1726,6 +2393,8 @@
       body.innerHTML = renderEditorMemories();
     } else if (state.activeEditorTab === 'letter') {
       body.innerHTML = renderEditorLetterAndTraits();
+    } else if (state.activeEditorTab === 'sync') {
+      body.innerHTML = renderEditorSync();
     } else {
       body.innerHTML = renderEditorBackup();
     }
@@ -1853,15 +2522,93 @@
       });
     }
 
+    var writeEventBtn = $('write-event-btn');
+    if (writeEventBtn) {
+      writeEventBtn.addEventListener('click', function () {
+        openEntryModal(null);
+      });
+    }
+
+    ['header-sync-btn', 'mobile-sync-btn'].forEach(function (id) {
+      var btn = $(id);
+      if (btn) {
+        btn.addEventListener('click', function () {
+          openEditorDrawer('sync');
+        });
+      }
+    });
+
+    var entryClose = $('entry-modal-close');
+    if (entryClose) entryClose.addEventListener('click', closeEntryModal);
+    var entryCancel = $('entry-cancel-btn');
+    if (entryCancel) entryCancel.addEventListener('click', closeEntryModal);
+    var entryBackdrop = $('entry-modal-backdrop');
+    if (entryBackdrop) entryBackdrop.addEventListener('click', closeEntryModal);
+
+    var entryForm = $('entry-form');
+    if (entryForm) entryForm.addEventListener('submit', handleEntryFormSubmit);
+
+    var entryAuthorPills = $('entry-author-pills');
+    if (entryAuthorPills) {
+      entryAuthorPills.addEventListener('click', function (e) {
+        var pill = e.target.closest('[data-author-value]');
+        if (!pill) return;
+        setEntryAuthor(pill.getAttribute('data-author-value'));
+      });
+    }
+
+    var entryPhotoFile = $('entry-photo-file');
+    if (entryPhotoFile) {
+      entryPhotoFile.addEventListener('change', function () {
+        var file = entryPhotoFile.files && entryPhotoFile.files[0];
+        if (file) handleEntryPhotoChange(file);
+      });
+    }
+    var entryPhotoClear = $('entry-photo-clear');
+    if (entryPhotoClear) entryPhotoClear.addEventListener('click', clearEntryPhoto);
+
     var polaroidGrid = $('polaroid-grid');
     if (polaroidGrid) {
       polaroidGrid.addEventListener('click', function (e) {
+        var editBtn = e.target.closest('[data-polaroid-edit]');
+        if (editBtn) {
+          e.stopPropagation();
+          var editIdx = parseInt(editBtn.getAttribute('data-polaroid-edit'), 10);
+          var entry = state.filteredMemories[editIdx];
+          if (entry) openEntryModal(entry);
+          return;
+        }
+        var delBtn = e.target.closest('[data-polaroid-delete]');
+        if (delBtn) {
+          e.stopPropagation();
+          state.confirmPolaroidDeleteId = delBtn.getAttribute('data-polaroid-delete');
+          renderMemories(true);
+          return;
+        }
+        var cancelConfirm = e.target.closest('[data-confirm-cancel]');
+        if (cancelConfirm) {
+          e.stopPropagation();
+          state.confirmPolaroidDeleteId = null;
+          renderMemories(true);
+          return;
+        }
+        var confirmDel = e.target.closest('[data-confirm-delete]');
+        if (confirmDel) {
+          e.stopPropagation();
+          deleteDiaryEntryById(confirmDel.getAttribute('data-confirm-delete'));
+          return;
+        }
+        if (e.target.closest('.polaroid__confirm, .polaroid__actions')) {
+          e.stopPropagation();
+          return;
+        }
         var card = e.target.closest('[data-memory-idx]');
         if (!card) return;
         openLightbox(parseInt(card.getAttribute('data-memory-idx'), 10));
       });
       polaroidGrid.addEventListener('keydown', function (e) {
         if (e.key !== 'Enter' && e.key !== ' ') return;
+        if (e.target.closest('button')) return;
         var card = e.target.closest('[data-memory-idx]');
         if (!card) return;
         e.preventDefault();
@@ -1877,6 +2624,39 @@
     if (lbPrev) lbPrev.addEventListener('click', function () { stepLightbox(-1); });
     var lbNext = $('lightbox-next-btn');
     if (lbNext) lbNext.addEventListener('click', function () { stepLightbox(1); });
+
+    var lbEditBtn = $('lightbox-edit-btn');
+    if (lbEditBtn) {
+      lbEditBtn.addEventListener('click', function () {
+        var mem = state.filteredMemories[state.lightboxIdx];
+        if (!mem) return;
+        closeLightbox();
+        openEntryModal(mem);
+      });
+    }
+    var lbDeleteBtn = $('lightbox-delete-btn');
+    if (lbDeleteBtn) {
+      lbDeleteBtn.addEventListener('click', function () {
+        state.lightboxDeleteArmed = true;
+        syncLightboxDeleteConfirm();
+      });
+    }
+    var lbDeleteCancel = $('lightbox-delete-cancel');
+    if (lbDeleteCancel) {
+      lbDeleteCancel.addEventListener('click', function () {
+        state.lightboxDeleteArmed = false;
+        syncLightboxDeleteConfirm();
+      });
+    }
+    var lbDeleteYes = $('lightbox-delete-yes');
+    if (lbDeleteYes) {
+      lbDeleteYes.addEventListener('click', function () {
+        var mem = state.filteredMemories[state.lightboxIdx];
+        if (mem && mem.id) {
+          deleteDiaryEntryById(mem.id);
+        }
+      });
+    }
 
     var lb = $('lightbox');
     if (lb) {
@@ -2001,6 +2781,7 @@
         });
         if (wishInput) wishInput.value = '';
         saveData(false);
+        syncProfileDebounced();
         renderWishes();
         showToast('A new star was planted for 2027.');
       });
@@ -2086,6 +2867,7 @@
           state.data.meta[el.getAttribute('data-meta-key')] = el.value;
           renderMeta();
           saveData(true);
+          syncProfileDebounced();
         } else if (el.hasAttribute('data-stat-idx')) {
           var sIdx = parseInt(el.getAttribute('data-stat-idx'), 10);
           var sKey = el.getAttribute('data-stat-key');
@@ -2093,6 +2875,7 @@
             state.data.stats[sIdx][sKey] = sKey === 'value' ? Math.max(0, Number(el.value) || 0) : el.value;
             renderStats();
             saveData(true);
+            syncProfileDebounced();
           }
         } else if (el.hasAttribute('data-ch-idx')) {
           var cIdx = parseInt(el.getAttribute('data-ch-idx'), 10);
@@ -2101,24 +2884,29 @@
             state.data.chapters[cIdx][cKey] = el.value;
             renderChapters();
             saveData(true);
+            syncProfileDebounced();
           }
         } else if (el.hasAttribute('data-mem-idx')) {
           var mIdx = parseInt(el.getAttribute('data-mem-idx'), 10);
           var mKey = el.getAttribute('data-mem-key');
           if (state.data.memories[mIdx]) {
             state.data.memories[mIdx][mKey] = el.value;
+            state.data.memories[mIdx].updatedAt = Date.now();
             renderMemories();
             saveData(true);
+            syncEntryDebounced(state.data.memories[mIdx]);
           }
         } else if (el.hasAttribute('data-letter-key')) {
           state.data.letter[el.getAttribute('data-letter-key')] = el.value;
           renderLetter();
           saveData(true);
+          syncProfileDebounced();
         } else if (el.hasAttribute('data-letter-para')) {
           var pIdx = parseInt(el.getAttribute('data-letter-para'), 10);
           state.data.letter.paragraphs[pIdx] = el.value;
           renderLetter();
           saveData(true);
+          syncProfileDebounced();
         } else if (el.hasAttribute('data-trait-idx')) {
           var tIdx = parseInt(el.getAttribute('data-trait-idx'), 10);
           var tKey = el.getAttribute('data-trait-key');
@@ -2126,6 +2914,7 @@
             state.data.traits[tIdx][tKey] = el.value;
             renderTraits();
             saveData(true);
+            syncProfileDebounced();
           }
         } else if (el.hasAttribute('data-wish-edit-idx')) {
           var wIdx = parseInt(el.getAttribute('data-wish-edit-idx'), 10);
@@ -2133,6 +2922,7 @@
             state.data.wishes[wIdx].text = el.value;
             renderWishes();
             saveData(true);
+            syncProfileDebounced();
           }
         }
       });
@@ -2143,6 +2933,7 @@
           state.data.meta[el.getAttribute('data-meta-key')] = el.value;
           renderMeta();
           saveData(true);
+          syncProfileDebounced();
         } else if (el.hasAttribute('data-upload-mem')) {
           var mIdx = parseInt(el.getAttribute('data-upload-mem'), 10);
           var file = el.files && el.files[0];
@@ -2150,12 +2941,14 @@
             if (!state.data.memories[mIdx]) return;
             var prev = state.data.memories[mIdx].image;
             state.data.memories[mIdx].image = dataUrl;
+            state.data.memories[mIdx].updatedAt = Date.now();
             var res = saveData(false);
             if (!res.ok) {
               state.data.memories[mIdx].image = prev;
             } else {
               renderMemories();
               renderEditorBody();
+              syncEntryIfSignedIn(state.data.memories[mIdx]);
               showToast('Photo updated.');
             }
           });
@@ -2172,6 +2965,7 @@
             } else {
               renderChapters();
               renderEditorBody();
+              syncProfileDebounced();
               showToast('Chapter photo updated.');
             }
           });
@@ -2198,7 +2992,39 @@
 
       drawerBody.addEventListener('click', function (e) {
         var target = e.target;
-        if (target.id === 'ed-add-chapter-btn') {
+        if (target.id === 'sync-signin-btn') {
+          var dsSignIn = getDiarySync();
+          if (!dsSignIn || typeof dsSignIn.signIn !== 'function') {
+            showToast('Cloud sync is still loading — try again in a moment.');
+            return;
+          }
+          dsSignIn.signIn().catch(function () {
+            updateSyncUI();
+          });
+        } else if (target.id === 'sync-now-btn') {
+          var dsNow = getDiarySync();
+          if (!dsNow || !dsNow.getUser || !dsNow.getUser()) return;
+          showToast('Syncing diary…');
+          Promise.resolve(dsNow.saveProfile && dsNow.saveProfile(state.data))
+            .then(function () {
+              var mems = state.data.memories || [];
+              return Promise.all(mems.map(function (m) {
+                return dsNow.upsertEntry ? dsNow.upsertEntry(m) : null;
+              }));
+            })
+            .then(function () {
+              showToast('Everything is synced.');
+            })
+            .catch(function () {
+              showToast('Could not finish syncing — check your connection.');
+            });
+        } else if (target.id === 'sync-signout-btn') {
+          var dsOut = getDiarySync();
+          if (dsOut && typeof dsOut.signOut === 'function') {
+            dsOut.signOut();
+            showToast('Signed out — local edits stay safe on this device.');
+          }
+        } else if (target.id === 'ed-add-chapter-btn') {
           if (!Array.isArray(state.data.chapters)) state.data.chapters = [];
           var nextPart = state.data.chapters.length + 1;
           state.data.chapters.push({
@@ -2215,6 +3041,7 @@
           });
           state.activeChapterIdx = state.data.chapters.length - 1;
           saveData(false);
+          syncProfileDebounced();
           renderChapters();
           renderEditorBody();
           showToast('New story part added.');
@@ -2238,26 +3065,35 @@
             state.activeChapterIdx = Math.max(0, state.data.chapters.length - 1);
           }
           saveData(true);
+          syncProfileDebounced();
           renderChapters();
           renderEditorBody();
           showToast('Chapter removed.');
         } else if (target.id === 'ed-add-memory-btn') {
-          state.data.memories.unshift({
-            id: uid('mem'),
+          var newMemNow = Date.now();
+          var newMem = {
+            id: 'ev_' + newMemNow + '_' + Math.random().toString(36).slice(2, 7),
             title: 'A new favorite moment',
-            date: 'December 2026',
+            date: formatShortDate(todayIsoLocal()),
             location: 'Somewhere warm',
+            author: 'Us',
+            mood: 'Sweet',
             caption: 'One more frame to keep',
             story: 'Write the story behind this moment here.',
             image: 'assets/memory_picnic.png',
-            tag: 'New',
-            tilt: Number((Math.random() * 4 - 2).toFixed(1))
-          });
+            tag: 'Daily',
+            tilt: Number((Math.random() * 4 - 2).toFixed(1)),
+            sortOrder: -newMemNow,
+            createdAt: newMemNow,
+            updatedAt: newMemNow
+          };
+          state.data.memories.unshift(newMem);
           state.activeMemoryTag = 'All';
           saveData(false);
+          syncEntryIfSignedIn(newMem);
           renderMemories();
           renderEditorBody();
-          showToast('New memory added.');
+          showToast('New diary event added.');
         } else if (target.hasAttribute('data-del-mem')) {
           var idx = parseInt(target.getAttribute('data-del-mem'), 10);
           var mem = state.data.memories[idx];
@@ -2268,16 +3104,19 @@
             renderEditorBody();
             return;
           }
+          var deletedMemId = mem.id;
           state.data.memories.splice(idx, 1);
           delete state.confirmDeleteMap[key];
           saveData(true);
+          deleteEntryRemoteIfSignedIn(deletedMemId);
           renderMemories();
           renderEditorBody();
-          showToast('Memory removed.');
+          showToast('Event removed.');
         } else if (target.id === 'ed-add-para-btn') {
           if (!Array.isArray(state.data.letter.paragraphs)) state.data.letter.paragraphs = [];
           state.data.letter.paragraphs.push('');
           saveData(true);
+          syncProfileDebounced();
           renderLetter();
           renderEditorBody();
         } else if (target.hasAttribute('data-del-para')) {
@@ -2285,6 +3124,7 @@
           if (state.data.letter.paragraphs.length > 1) {
             state.data.letter.paragraphs.splice(pIdx, 1);
             saveData(true);
+            syncProfileDebounced();
             renderLetter();
             renderEditorBody();
           } else {
@@ -2300,6 +3140,7 @@
             tag: 'tiny magic'
           });
           saveData(true);
+          syncProfileDebounced();
           renderTraits();
           renderEditorBody();
         } else if (target.hasAttribute('data-del-trait')) {
@@ -2315,12 +3156,14 @@
           state.data.traits.splice(tIdx, 1);
           delete state.confirmDeleteMap[tKey];
           saveData(true);
+          syncProfileDebounced();
           renderTraits();
           renderEditorBody();
         } else if (target.hasAttribute('data-del-wish')) {
           var wIdx = parseInt(target.getAttribute('data-del-wish'), 10);
           state.data.wishes.splice(wIdx, 1);
           saveData(true);
+          syncProfileDebounced();
           renderWishes();
           renderEditorBody();
         } else if (target.id === 'ed-export-btn') {
@@ -2357,7 +3200,9 @@
       var isTyping = tag === 'input' || tag === 'textarea' || tag === 'select' || (e.target && e.target.isContentEditable);
 
       if (e.key === 'Escape') {
-        if (state.lightboxIdx !== -1) {
+        if (isEntryModalOpen()) {
+          closeEntryModal();
+        } else if (state.lightboxIdx !== -1) {
           closeLightbox();
         } else if (isDrawerOpen()) {
           closeEditorDrawer();
@@ -2455,6 +3300,9 @@
     initScrollSpy();
     initSmoothAnchors();
     bindEvents();
+    updateSyncUI();
+    window.addEventListener('diary-sync-ready', bindDiarySync);
+    bindDiarySync();
   }
 
   if (document.readyState === 'loading') {

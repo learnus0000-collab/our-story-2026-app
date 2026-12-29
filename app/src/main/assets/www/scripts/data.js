@@ -1,7 +1,7 @@
 (function (global) {
   'use strict';
 
-  var STORAGE_KEY = 'our_story_2022_2027_v2';
+  var STORAGE_KEY = 'our_hybrid_diary_v3';
   var VALID_TONES = { gold: true, rose: true, pearl: true };
 
   function computeDaysSince(isoDate) {
@@ -22,19 +22,19 @@
       anniversaryLabel: 'Together since 4 May 2022',
       startDate: '2022-05-04',
       anniversaryDate: '2027-05-04',
-      heroEyebrow: '4 May 2022 · Our Story, Part 1',
-      heroTitle: 'From School Days to Forever',
+      heroEyebrow: 'Happy New Year 2027 · Our Shared Diary',
+      heroTitle: 'Our Little World, Written Together',
       heroSubtitle:
-        'Ups and downs, a long pause, one unforgettable bus ride back from Shillong, late-night calls under the blanket, and the quiet happiness of still choosing each other every single day.',
-      envelopeNote: 'For you — saved for our 4 May',
-      closingTitle: 'See you on 4 May 2027',
+        'A quiet place for both of us to step into 2027 — to keep our school days, that Shillong ride, late-night blanket calls, and every new day you and I want to remember, synced together on both our phones.',
+      envelopeNote: 'Happy New Year — our shared diary awaits',
+      closingTitle: "Here's to every page we write in 2027",
       closingSubtitle:
-        'This is just Part 1. I still have so many memories to write down here, one by one — because every single piece of us deserves to be kept.',
+        'Whenever something sweet happens — big or small — write it here. My memories, your memories, our story in one place.',
       specialQuote: 'মই যে কিবা এটা দিম কৈ দিয়া নাছিলোঁ এতিয়া দিম',
       specialQuoteReply: 'কি? 😅',
       specialQuoteNote:
         'Shillong school trip · July 2025 — when you left me completely shocked and started our story all over again.',
-      partNote: 'Part 1 · More memories coming soon'
+      partNote: 'Hybrid Couple Diary · Write & sync with the same Gmail'
     },
     stats: [
       {
@@ -136,6 +136,8 @@
           '4 May 2022 — the day our story quietly started. Back then I didn’t know how many chapters, trips, pauses, calls, and years of growing up we would walk through together. I’m just really glad it was you.',
         image: 'assets/hero_sunset.png',
         tag: 'Beginning',
+        author: 'Us',
+        mood: 'Sweet',
         tilt: -2.0
       },
       {
@@ -148,6 +150,8 @@
           'Class 8 to 10 gave us plenty of ups and downs, real pain, heartbreak, and even time apart. None of it was simple, yet every time we slowed down and stayed calm, we chose each other again.',
         image: 'assets/memory_autumn.png',
         tag: 'Beginning',
+        author: 'Him',
+        mood: 'Grateful',
         tilt: 1.7
       },
       {
@@ -160,6 +164,8 @@
           'After such a long pause, meeting you on the Shillong trip brought our love right back to life. On the way home you said: “মই যে কিবা এটা দিম কৈ দিয়া নাছিলোঁ এতিয়া দিম” (basically, “I didn’t give you what I promised earlier — I’ll give it now”). I said “কি?” 😅 having no clue — and then you suddenly kissed me and left me stunned, shy, and grinning forever. 🤗',
         image: 'assets/memory_shillong.png',
         tag: 'Journey',
+        author: 'Us',
+        mood: 'Unforgettable',
         tilt: -1.6
       },
       {
@@ -172,6 +178,8 @@
           'Going from sitting in the same school to living on opposite ends of a screen wasn’t easy. Late-night video calls under the blanket — checking volume, shielding the light, trying not to wake anyone — the struggle was real, and still those hours were my favorite part of the day.',
         image: 'assets/memory_videocall.png',
         tag: 'Long Distance',
+        author: 'Him',
+        mood: 'Cozy',
         tilt: 2.1
       },
       {
@@ -184,6 +192,8 @@
           'I sing for you, you sing for me, and somehow even through phone speakers it feels like being in the same room. And the edits you make for me — honestly, I replay them way more times than I admit. You put so much heart into the smallest things.',
         image: 'assets/memory_rainy.png',
         tag: 'Long Distance',
+        author: 'Her',
+        mood: 'Sweet',
         tilt: -1.9
       },
       {
@@ -196,6 +206,8 @@
           'After months of screens and waiting, 8 February 2026 finally let us just sit across from each other in real life. No bad signal, no frozen frame — just a quiet, warm date that felt like breathing out properly again.',
         image: 'assets/memory_treehouse.png',
         tag: 'Reunion',
+        author: 'Us',
+        mood: 'Happy',
         tilt: 1.5
       },
       {
@@ -208,18 +220,22 @@
           'Ten and a half months felt unbelievably long. Counting down days, missing you in quiet moments, holding onto calls and messages — and then on 25 December 2026 at Preeti Resort, seeing you standing there under the evening lights made every single day of waiting worth it.',
         image: 'assets/memory_december.png',
         tag: 'Reunion',
+        author: 'Us',
+        mood: 'Unforgettable',
         tilt: -2.2
       },
       {
         id: 'mem-part-one',
-        title: 'Saved for 4 May 2027',
-        date: 'Part 1 of Many',
+        title: 'Our First 2027 Pages',
+        date: 'New Year 2027',
         location: 'Still Being Written',
-        caption: 'More memories coming soon',
+        caption: 'Your turn to write with me',
         story:
-          'This page only holds Part 1 so far. Before our fifth anniversary on 4 May 2027, I want to keep adding how it all began, the funny stories, the tiny details, and every new memory we make along the way.',
+          'These eight pages are just the beginning. In 2027, this is our shared diary — tap “Write an Event” anytime something sweet, funny, or unforgettable happens, and add your side of our story right beside mine.',
         image: 'assets/memory_flowers.png',
         tag: 'Forever',
+        author: 'Us',
+        mood: 'Dreamy',
         tilt: 1.6
       }
     ],
@@ -311,18 +327,18 @@
     ],
     letter: {
       salutation: 'Hey my love,',
-      date: 'Part 1 · Ahead of 4 May 2027',
+      date: 'New Year 2027 · Our Shared Diary',
       paragraphs: [
-        'I wanted to make something quiet and permanent for us — a small place on the internet that actually feels like our real story, not some generic card. We’ve been part of each other’s lives since 4 May 2022, and honestly, even writing that date still makes me smile.',
-        'I don’t want to skip over the hard parts, because they’re part of what made us who we are. Class 8, 9, and 10 had so many ups and downs, heartbreak, pain, and even a long pause between us. Still, we stayed calm and somehow kept choosing each other. And then in July 2025, on that school trip to Shillong, everything started again in the best way possible. I’ll never forget sitting beside you on the way home when you said “মই যে কিবা এটা দিম কৈ দিয়া নাছিলোঁ এতিয়া দিম” and I cluelessly asked “কি?” 😅 — and then you suddenly kissed me and left me completely shocked. 🤗',
+        'Happy New Year, my love. I wanted to step into 2027 by making something quiet and permanent for us — not just a card you read once and close, but a real shared diary where both of us can write down our days, our photos, and every small thing we never want to forget.',
+        'We’ve been part of each other’s lives since 4 May 2022, and honestly, even writing that date still makes me smile. Class 8, 9, and 10 had so many ups and downs, heartbreak, pain, and even a long pause between us. Still, we stayed calm and somehow kept choosing each other. And then in July 2025, on that school trip to Shillong, everything started again in the best way possible. I’ll never forget sitting beside you on the way home when you said “মই যে কিবা এটা দিম কৈ দিয়া নাছিলোঁ এতিয়া দিম” and I cluelessly asked “কি?” 😅 — and then you suddenly kissed me and left me completely shocked. 🤗',
         'These last two years in Class 11 and Class 12 have been so smooth, calm, and grounding. Going from seeing you at school every day to being in long distance hasn’t been easy at all — I miss you constantly. Those late-night video calls under the blanket (the struggle is really real), singing songs back and forth to each other, and watching the edits you make for me are honestly what kept my heart steady through the distance.',
         'Then came the days we finally got to be in the same place again: 8 February 2026 at Tree House Resort, and then waiting ten and a half long months — 320 days — until 25 December 2026 at Preeti Resort. Waiting that long felt heavy sometimes, I won’t lie, but seeing you again made every single day worth it.',
-        'This is just Part 1 of our story. Before our fifth anniversary on 4 May 2027, I want to keep coming back here and adding more chapters, more small memories, and how it all started in full. Thank you for staying calm with me, for coming back to me, and for loving me the way you do.'
+        'Now this diary belongs to both of us. Sign in with the same Gmail on your phone whenever you feel like it — add your own memories, your favorite songs, the funny little moments I miss, and every new day we share on our way to 4 May 2027 and beyond. Thank you for staying calm with me, for coming back to me, and for writing this story with me.'
       ],
       signoff: 'Always grateful for you,',
       signature: 'Always yours',
       postscript:
-        'P.S. I still replay the edits you make for me — and I still smile whenever I remember “কি? 😅” on the way back from Shillong.'
+        'P.S. Whenever something sweet happens in 2027 — even a tiny midnight thought — leave it here for me to find. And yes, I still replay your edits and still smile at “কি? 😅” on the way back from Shillong.'
     },
     wishes: [
       {
@@ -575,7 +591,7 @@
         .filter(isPlainObject)
         .map(function (item, idx) {
           var fb = DEFAULT_DATA.memories[idx % DEFAULT_DATA.memories.length];
-          return {
+          var mem = {
             id: safeString(item.id, 'mem-' + Date.now() + '-' + idx),
             title: safeString(item.title, fb.title),
             date: safeString(item.date, ''),
@@ -584,8 +600,20 @@
             story: safeString(item.story, ''),
             image: sanitizeImage(item.image, fb.image),
             tag: safeString(item.tag, 'Memory'),
+            author: safeString(item.author, fb.author || 'Us'),
+            mood: safeString(item.mood, fb.mood || 'Sweet'),
             tilt: safeNumber(item.tilt, idx % 2 === 0 ? -1.5 : 1.5, -6, 6)
           };
+          if (typeof item.sortOrder === 'number' && Number.isFinite(item.sortOrder)) {
+            mem.sortOrder = item.sortOrder;
+          }
+          if (typeof item.createdAt === 'number' && Number.isFinite(item.createdAt) && item.createdAt > 0) {
+            mem.createdAt = item.createdAt;
+          }
+          if (typeof item.updatedAt === 'number' && Number.isFinite(item.updatedAt) && item.updatedAt > 0) {
+            mem.updatedAt = item.updatedAt;
+          }
+          return mem;
         });
     }
 
@@ -744,7 +772,7 @@
       var url = URL.createObjectURL(blob);
       var anchor = document.createElement('a');
       anchor.href = url;
-      anchor.download = 'our-story-2022-2027.json';
+      anchor.download = 'our-hybrid-diary-2027.json';
       anchor.rel = 'noopener';
       anchor.style.display = 'none';
       document.body.appendChild(anchor);
@@ -796,9 +824,10 @@
   }
 
   function fileToCompressedDataUrl(file, maxWidth, quality) {
-    var targetMaxWidth = typeof maxWidth === 'number' && maxWidth > 100 ? maxWidth : 1200;
+    var targetMaxWidth = typeof maxWidth === 'number' && maxWidth > 100 ? maxWidth : 960;
     var targetQuality =
-      typeof quality === 'number' && quality > 0.1 && quality <= 1 ? quality : 0.82;
+      typeof quality === 'number' && quality > 0.1 && quality <= 1 ? quality : 0.78;
+    var MAX_FIRESTORE_DATA_URL_LEN = 550000;
 
     return new Promise(function (resolve, reject) {
       if (!file || typeof Blob === 'undefined' || !(file instanceof Blob)) {
@@ -828,51 +857,68 @@
               return;
             }
 
-            var scale = 1;
-            if (srcW > targetMaxWidth) {
-              scale = targetMaxWidth / srcW;
-            }
-            var maxHeight = Math.round(targetMaxWidth * 1.45);
-            if (srcH * scale > maxHeight) {
-              scale = Math.min(scale, maxHeight / srcH);
-            }
-
-            var dstW = Math.max(1, Math.round(srcW * scale));
-            var dstH = Math.max(1, Math.round(srcH * scale));
-
-            var canvas = document.createElement('canvas');
-            canvas.width = dstW;
-            canvas.height = dstH;
-            var ctx = canvas.getContext('2d');
-            if (!ctx) {
-              reject(new Error('Image compression is not supported in this browser.'));
-              return;
-            }
-
-            // Fill warm linen backdrop so transparent PNGs compress cleanly to JPEG
-            ctx.fillStyle = '#FBF7F2';
-            ctx.fillRect(0, 0, dstW, dstH);
-            ctx.imageSmoothingEnabled = true;
-            ctx.imageSmoothingQuality = 'high';
-            ctx.drawImage(img, 0, 0, dstW, dstH);
-
-            var best = canvas.toDataURL('image/jpeg', targetQuality);
-            try {
-              var webp = canvas.toDataURL('image/webp', targetQuality);
-              if (webp && webp.indexOf('data:image/webp') === 0 && webp.length < best.length) {
-                best = webp;
+            function renderScaled(maxW, q) {
+              var scale = 1;
+              if (srcW > maxW) {
+                scale = maxW / srcW;
               }
-            } catch (_) {
-              // WebP unsupported, keep JPEG
+              var maxHeight = Math.round(maxW * 1.45);
+              if (srcH * scale > maxHeight) {
+                scale = Math.min(scale, maxHeight / srcH);
+              }
+
+              var dstW = Math.max(1, Math.round(srcW * scale));
+              var dstH = Math.max(1, Math.round(srcH * scale));
+
+              var canvas = document.createElement('canvas');
+              canvas.width = dstW;
+              canvas.height = dstH;
+              var ctx = canvas.getContext('2d');
+              if (!ctx) {
+                throw new Error('Image compression is not supported in this browser.');
+              }
+
+              // Fill warm linen backdrop so transparent PNGs compress cleanly to JPEG
+              ctx.fillStyle = '#FBF7F2';
+              ctx.fillRect(0, 0, dstW, dstH);
+              ctx.imageSmoothingEnabled = true;
+              ctx.imageSmoothingQuality = 'high';
+              ctx.drawImage(img, 0, 0, dstW, dstH);
+
+              var candidate = canvas.toDataURL('image/jpeg', q);
+              try {
+                var webp = canvas.toDataURL('image/webp', q);
+                if (webp && webp.indexOf('data:image/webp') === 0 && webp.length < candidate.length) {
+                  candidate = webp;
+                }
+              } catch (_) {
+                // WebP unsupported, keep JPEG
+              }
+              return candidate;
             }
 
-            // One extra gentle compression pass if output is still quite large for localStorage
-            if (best.length > 480000) {
-              var lowerQ = Math.max(0.55, targetQuality * 0.78);
-              var isWebp = best.indexOf('data:image/webp') === 0;
-              var tighter = canvas.toDataURL(isWebp ? 'image/webp' : 'image/jpeg', lowerQ);
-              if (tighter.length < best.length) {
-                best = tighter;
+            var best = renderScaled(targetMaxWidth, targetQuality);
+
+            // Recompress gently at lower quality if still large for Firestore documents
+            var qualityPasses = [
+              Math.min(targetQuality * 0.8, 0.65),
+              0.52,
+              0.42
+            ];
+            for (var i = 0; i < qualityPasses.length && best.length > MAX_FIRESTORE_DATA_URL_LEN; i++) {
+              var qPass = renderScaled(targetMaxWidth, qualityPasses[i]);
+              if (qPass.length < best.length) {
+                best = qPass;
+              }
+            }
+
+            // Final gentle downscale if a very detailed photo still exceeds 550,000 chars
+            var widthPasses = [780, 640, 520];
+            for (var j = 0; j < widthPasses.length && best.length > MAX_FIRESTORE_DATA_URL_LEN; j++) {
+              var w = Math.min(targetMaxWidth, widthPasses[j]);
+              var wPass = renderScaled(w, 0.62);
+              if (wPass.length < best.length) {
+                best = wPass;
               }
             }
 
